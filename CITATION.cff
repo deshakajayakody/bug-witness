@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use Bug Witness, please cite it as below."
+title: "Bug Witness: minimum post mortem interval estimation from fly larvae by thermal summation"
+type: software
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/deshakajayakody/bug-witness"
+authors:
+  - given-names: Deshaka
+    family-names: Jayakody
+    affiliation: University of Kelaniya
+  - given-names: Nayana
+    family-names: Gunathilaka
+    affiliation: University of Kelaniya
+  - given-names: Nirmala
+    family-names: Perera
+    affiliation: University of Kelaniya
+keywords:
+  - forensic entomology
+  - post mortem interval
+  - PMImin
+  - thermal summation
+  - accumulated degree hours
+  - Calliphoridae
+  - Sarcophagidae
+  - Muscidae

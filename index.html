@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bug Witness: minimum post mortem interval from fly larvae</title>
+  <meta name="description" content="Estimate the minimum post mortem interval (PMImin) from fly larvae using thermal summation. Runs entirely in your browser.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">BW</span>
+        <div>
+          <h1>Bug Witness</h1>
+          <p class="tagline">Minimum post mortem interval (PMImin) from fly larvae by thermal summation</p>
+        </div>
+      </div>
+      <span class="version" id="app-version"></span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="privacy-note">
+      All calculations run in your browser. Case details are never sent to or stored on any server.
+      Only the coordinates and dates are sent to Open Meteo to retrieve temperatures.
+    </p>
+
+    <form id="case-form" novalidate>
+      <!-- 1. Location -->
+      <section class="card">
+        <h2><span class="step">1</span>Location</h2>
+        <div class="grid-2">
+          <div>
+            <label for="place-search">Search for a place</label>
+            <div class="autocomplete">
+              <input type="text" id="place-search" autocomplete="off" placeholder="Type a town or city name" aria-autocomplete="list" aria-controls="place-results">
+              <ul id="place-results" class="ac-list" role="listbox" hidden></ul>
+            </div>
+            <div class="grid-2 tight">
+              <div>
+                <label for="lat">Latitude (decimal)</label>
+                <input type="number" id="lat" step="any" min="-90" max="90" placeholder="6.9553">
+              </div>
+              <div>
+                <label for="lon">Longitude (decimal)</label>
+                <input type="number" id="lon" step="any" min="-180" max="180" placeholder="79.9220">
+              </div>
+            </div>
+            <p class="hint">Or click on the map to choose the location.</p>
+            <p class="hint" id="place-label"></p>
+          </div>
+          <div id="map" class="map" aria-label="Map. Click to set the location."></div>
+        </div>
+      </section>
+
+      <!-- 2. Discovery -->
+      <section class="card">
+        <h2><span class="step">2</span>Discovery date and time</h2>
+        <div class="grid-3">
+          <div>
+            <label for="disc-date">Date</label>
+            <input type="date" id="disc-date" required>
+          </div>
+          <div>
+            <label for="disc-time">Time (local time at the site)</label>
+            <input type="time" id="disc-time" required>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 and 4. Species and stage -->
+      <section class="card">
+        <h2><span class="step">3</span>Species and most advanced stage found</h2>
+        <p class="hint">Add every species collected, each with its most advanced developmental stage.</p>
+        <div id="species-rows"></div>
+        <button type="button" class="btn btn-secondary" id="add-species">Add another species</button>
+      </section>
+
+      <!-- 5. Site records -->
+      <section class="card">
+        <h2><span class="step">4</span>Site temperature records <span class="optional">optional</span></h2>
+        <p class="hint">
+          Hourly temperatures recorded at the site before discovery, for example thermostat or building logs.
+          Upload a CSV file with two columns: date and time in local site time
+          (YYYY-MM-DD HH:MM or DD/MM/YYYY HH:MM) and temperature in &deg;C.
+          These records replace the reanalysis temperatures for the hours they cover.
+          The file is read in your browser only.
+        </p>
+        <div class="file-row">
+          <input type="file" id="site-csv" accept=".csv,.txt,text/csv">
+          <button type="button" class="btn btn-link" id="clear-csv" hidden>Remove file</button>
+          <button type="button" class="btn btn-link" id="csv-template">Download a CSV template</button>
+        </div>
+        <p class="hint" id="csv-summary"></p>
+      </section>
+
+      <div class="actions">
+        <button type="submit" class="btn btn-primary" id="run-btn">Estimate PMImin</button>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+    </form>
+
+    <!-- Results -->
+    <section id="results" hidden>
+      <div class="card result-main">
+        <div class="result-head">
+          <h2>Result</h2>
+          <button type="button" class="btn btn-primary btn-small" id="pdf-btn">Download PDF report</button>
+        </div>
+        <p class="basis" id="res-basis"></p>
+        <div class="kpis">
+          <div class="kpi">
+            <div class="kpi-label">PMImin range</div>
+            <div class="kpi-value" id="res-hours"></div>
+            <div class="kpi-sub" id="res-days"></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Colonisation window</div>
+            <div class="kpi-value small" id="res-window"></div>
+            <div class="kpi-sub" id="res-tz"></div>
+          </div>
+        </div>
+        <div class="notes">
+          <h3>Notes</h3>
+          <ul>
+            <li>The range reflects only the unknown position within the observed stage.</li>
+            <li>It excludes uncertainty in the developmental parameters, temperature error and the pre colonisation interval.</li>
+            <li>Colonisation is assumed to occur at or shortly after death.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>All species</h2>
+        <div class="table-wrap"><table id="tbl-species"></table></div>
+      </div>
+
+      <div class="card">
+        <h2>Temperature</h2>
+        <div class="chart-box"><canvas id="chart-temp"></canvas></div>
+        <h3>Temperature source per period</h3>
+        <div class="table-wrap"><table id="tbl-sources"></table></div>
+        <p class="hint" id="grid-info"></p>
+      </div>
+
+      <div class="card">
+        <h2>Accumulated degree hours</h2>
+        <p class="hint" id="adh-caption"></p>
+        <div class="chart-box"><canvas id="chart-adh"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2>Developmental parameters used</h2>
+        <div id="params"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Bug Witness is open source software released under the MIT licence.
+        Deshaka Jayakody, Nayana Gunathilaka, Nirmala Perera, University of Kelaniya.</p>
+      <p>Temperature data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open Meteo</a>
+        (ERA5 Land and ERA5, Copernicus Climate Change Service). Map: &copy; OpenStreetMap contributors, &copy; CARTO.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="js/species-data.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/temperature.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

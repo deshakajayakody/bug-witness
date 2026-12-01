@@ -1,0 +1,17 @@
+# Secrets
+.env
+.env.*
+
+# Private material: manuscripts, case data, personal files
+private/
+*.docx
+*.doc
+*.xlsx
+*.xls
+*.csv
+*.pdf
+
+# System files
+Thumbs.db
+.DS_Store
+desktop.ini
