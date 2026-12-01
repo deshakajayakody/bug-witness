@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Submit species data: Bug Witness</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">BW</span>
+        <div>
+          <h1>Bug Witness</h1>
+          <p class="tagline">Submit developmental parameters for a species</p>
+        </div>
+      </div>
+    </div>
+    <nav class="wrap site-nav" aria-label="Main">
+      <a href="index.html">Estimate PMImin</a>
+      <a href="submit.html" aria-current="page">Submit species data</a>
+      <a href="review.html">Reviewers</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <p class="privacy-note">
+      Use this form to propose published developmental parameters (stage specific D0 and K) for a fly species.
+      Each submission is checked by a reviewer before it is added to the species list used by the app.
+      Do not include any case details.
+    </p>
+
+    <form id="sub-form" novalidate>
+      <section class="card">
+        <h2><span class="step">1</span>Species</h2>
+        <div class="grid-3">
+          <div>
+            <label for="f-species">Species (scientific name) <span class="req">*</span></label>
+            <input type="text" id="f-species" maxlength="120" placeholder="Chrysomya megacephala">
+          </div>
+          <div>
+            <label for="f-family">Family <span class="req">*</span></label>
+            <input type="text" id="f-family" maxlength="80" list="family-list" placeholder="Calliphoridae">
+            <datalist id="family-list">
+              <option value="Calliphoridae"></option>
+              <option value="Sarcophagidae"></option>
+              <option value="Muscidae"></option>
+              <option value="Fanniidae"></option>
+              <option value="Piophilidae"></option>
+              <option value="Stratiomyidae"></option>
+            </datalist>
+          </div>
+          <div>
+            <label for="f-repro">Reproduction <span class="req">*</span></label>
+            <select id="f-repro">
+              <option value="oviparous">Oviparous (lays eggs)</option>
+              <option value="larviparous">Larviparous (deposits first instar larvae)</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">2</span>Developmental parameters</h2>
+        <p class="hint">List the stages in order of development, starting with the first stage (egg, or first instar for larviparous species).
+          D0 is the developmental threshold in &deg;C. K is the thermal constant in degree hours (if your source gives degree days, multiply by 24).</p>
+        <div class="table-wrap">
+          <table class="stage-table">
+            <thead><tr><th>Stage</th><th>D0 (&deg;C)</th><th>K (degree hours)</th><th></th></tr></thead>
+            <tbody id="stage-rows"></tbody>
+          </table>
+        </div>
+        <button type="button" class="btn btn-secondary" id="add-stage">Add a stage</button>
+        <div class="grid-2" style="margin-top:16px">
+          <div>
+            <label for="f-method">Method used to estimate the parameters <span class="req">*</span></label>
+            <input type="text" id="f-method" maxlength="200" value="Ikemoto Takai reduced major axis regression">
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">3</span>Source</h2>
+        <div class="grid-2">
+          <div>
+            <label for="f-reference">Reference (full citation) <span class="req">*</span></label>
+            <textarea id="f-reference" maxlength="500" placeholder="Authors, year. Title. Journal volume, pages."></textarea>
+          </div>
+          <div>
+            <label for="f-doi">DOI</label>
+            <input type="text" id="f-doi" maxlength="200" placeholder="10.1016/j.forsciint.2017.01.001">
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">4</span>About you</h2>
+        <div class="grid-2">
+          <div>
+            <label for="f-name">Your name <span class="req">*</span></label>
+            <input type="text" id="f-name" maxlength="120" autocomplete="name">
+          </div>
+          <div>
+            <label for="f-email">Your email <span class="req">*</span></label>
+            <input type="email" id="f-email" maxlength="200" autocomplete="email">
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <label for="f-notes">Notes for the reviewer</label>
+          <textarea id="f-notes" maxlength="2000" placeholder="For example the rearing temperatures, or where in the paper the values are given."></textarea>
+        </div>
+        <div class="hp" aria-hidden="true">
+          <label for="f-website">Leave this empty</label>
+          <input type="text" id="f-website" tabindex="-1" autocomplete="off">
+        </div>
+        <label class="check-row" style="margin-top:14px">
+          <input type="checkbox" id="f-consent">
+          <span>I confirm these parameters come from the cited source. I agree that my name and email are stored
+            so that reviewers can contact me about this submission. They are visible to reviewers only.</span>
+        </label>
+      </section>
+
+      <div class="actions">
+        <button type="submit" class="btn btn-primary" id="sub-btn">Send for review</button>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+    </form>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Bug Witness is open source software released under the MIT licence.
+        Deshaka Jayakody, Nayana Gunathilaka, Nirmala Perera, University of Kelaniya.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/species-data.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/submit.js"></script>
+</body>
+</html>

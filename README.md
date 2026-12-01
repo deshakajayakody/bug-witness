@@ -66,10 +66,40 @@ when opened directly from disk. After editing `data/species.json`, run
 `tools/update-species-data.ps1` (right click, then Run with PowerShell) to
 regenerate `js/species-data.js`.
 
+## Species database (Supabase)
+
+Approved parameters are read from the Supabase table `species_parameters`. If the
+database cannot be reached, the app uses the built in list in `js/species-data.js`
+and says so in the results and the PDF report.
+
+* `submit.html`: anyone can propose a new parameter set. It is saved in the table
+  `submissions` as pending.
+* `review.html`: reviewers log in (Supabase Auth) to approve or reject
+  submissions. Approving adds the parameters to `species_parameters`.
+* Row Level Security: the public can read approved species and add submissions
+  only. Only reviewers can read and change submissions.
+
+Setup, in the Supabase SQL editor:
+
+1. Run `supabase/01_schema.sql` (tables, security rules, approve and reject actions).
+2. Run `supabase/02_seed_species.sql` (loads the species from `data/species.json`
+   as approved records). Regenerate it with `tools/make-supabase-seed.ps1`.
+3. Create each reviewer under Authentication, Users, then run
+   `supabase/03_add_reviewer.sql` with their email.
+
+Only the project URL and the publishable key are in the code (`js/config.js`).
+Never add the secret or service_role key.
+
 ## Project structure
 
 ```
 index.html                 the app page
+submit.html                species data submission form
+review.html                reviewer page
+js/config.js               Supabase URL and publishable key
+js/db.js                   species database connection with fallback
+js/submit.js, js/review.js submission and review pages
+supabase/*.sql             database setup to paste into the Supabase SQL editor
 css/style.css              styles
 js/calc.js                 PMImin calculation (backward thermal summation)
 js/temperature.js          Open Meteo retrieval and site CSV reading

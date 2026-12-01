@@ -20,6 +20,11 @@
       </div>
       <span class="version" id="app-version"></span>
     </div>
+    <nav class="wrap site-nav" aria-label="Main">
+      <a href="index.html" aria-current="page">Estimate PMImin</a>
+      <a href="submit.html">Submit species data</a>
+      <a href="review.html">Reviewers</a>
+    </nav>
   </header>
 
   <main class="wrap">
@@ -75,6 +80,7 @@
       <section class="card">
         <h2><span class="step">3</span>Species and most advanced stage found</h2>
         <p class="hint">Add every species collected, each with its most advanced developmental stage.</p>
+        <p class="hint" id="species-source"></p>
         <div id="species-rows"></div>
         <button type="button" class="btn btn-secondary" id="add-species">Add another species</button>
       </section>
@@ -172,7 +178,10 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
   <script src="js/species-data.js"></script>
+  <script src="js/db.js"></script>
   <script src="js/calc.js"></script>
   <script src="js/temperature.js"></script>
   <script src="js/report.js"></script>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Reviewers: Bug Witness</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">BW</span>
+        <div>
+          <h1>Bug Witness</h1>
+          <p class="tagline">Review species data submissions</p>
+        </div>
+      </div>
+      <span class="version" id="who"></span>
+    </div>
+    <nav class="wrap site-nav" aria-label="Main">
+      <a href="index.html">Estimate PMImin</a>
+      <a href="submit.html">Submit species data</a>
+      <a href="review.html" aria-current="page">Reviewers</a>
+    </nav>
+  </header>
+
+  <main class="wrap" style="padding-top:18px">
+    <!-- Log in -->
+    <section class="card" id="login-card" hidden>
+      <h2>Reviewer log in</h2>
+      <form id="login-form" novalidate>
+        <div class="grid-2">
+          <div>
+            <label for="l-email">Email</label>
+            <input type="email" id="l-email" autocomplete="username">
+          </div>
+          <div>
+            <label for="l-pass">Password</label>
+            <input type="password" id="l-pass" autocomplete="current-password">
+          </div>
+        </div>
+        <div class="actions" style="margin-top:14px">
+          <button type="submit" class="btn btn-primary" id="login-btn">Log in</button>
+        </div>
+      </form>
+      <p class="hint">Reviewer accounts are created by the Bug Witness team. There is no public sign up.</p>
+    </section>
+
+    <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+    <!-- Review list -->
+    <section class="card" id="review-card" hidden>
+      <div class="result-head">
+        <h2>Submissions</h2>
+        <button type="button" class="btn btn-secondary" id="logout-btn" style="margin-top:0">Log out</button>
+      </div>
+      <div class="tabs" role="group" aria-label="Show">
+        <button type="button" class="btn btn-secondary" data-filter="pending" aria-pressed="true" style="margin-top:0">Pending</button>
+        <button type="button" class="btn btn-secondary" data-filter="approved" aria-pressed="false" style="margin-top:0">Approved</button>
+        <button type="button" class="btn btn-secondary" data-filter="rejected" aria-pressed="false" style="margin-top:0">Rejected</button>
+      </div>
+      <div id="sub-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Bug Witness is open source software released under the MIT licence.
+        Deshaka Jayakody, Nayana Gunathilaka, Nirmala Perera, University of Kelaniya.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/species-data.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/review.js"></script>
+</body>
+</html>

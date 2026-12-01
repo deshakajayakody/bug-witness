@@ -3,7 +3,7 @@
   'use strict';
 
   var APP_NAME = 'Bug Witness';
-  var APP_VERSION = '0.1.0';
+  var APP_VERSION = '0.2.0';
   var MAX_DAYS_BACK = 1095; // stop extending the temperature record after about three years
   var GEOCODE_URL = 'https://geocoding-api.open-meteo.com/v1/search';
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -149,7 +149,12 @@
     var html = '<option value="">Choose species</option>';
     Object.keys(fams).forEach(function (f) {
       html += '<optgroup label="' + esc(f) + '">';
-      fams[f].forEach(function (i) { html += '<option value="' + i + '">' + esc(DATA.species[i].species) + '</option>'; });
+      fams[f].forEach(function (i) {
+        var sp = DATA.species[i];
+        // When a species has more than one approved parameter set, show the reference too.
+        var dup = DATA.species.filter(function (s) { return s.species === sp.species; }).length > 1;
+        html += '<option value="' + i + '">' + esc(sp.species + (dup ? ' (' + sp.reference + ')' : '')) + '</option>';
+      });
       html += '</optgroup>';
     });
     return html;
@@ -178,7 +183,7 @@
         return '<option value="' + i + '">' + esc(st.stage) + '</option>';
       }).join('');
       meta.innerHTML = '<em>' + esc(sp.species) + '</em>, ' + esc(sp.family) + ', ' + esc(sp.reproduction) +
-        '. Parameters: ' + esc(sp.reference) + '.';
+        '. Parameters: ' + esc(refText(sp)) + '.';
     });
     row.querySelector('.btn-remove').addEventListener('click', function () {
       row.remove(); refreshRemoveButtons();
@@ -414,7 +419,10 @@
         ['Site temperature records', state.site
           ? (state.siteName || 'Uploaded file') + ', ' + state.site.hours + ' hourly values from ' +
             fmtDate(T.keyToDate(state.site.first)) + ' to ' + fmtDate(T.keyToDate(state.site.last))
-          : 'None uploaded']
+          : 'None uploaded'],
+        ['Species parameter source', state.paramSource === 'online'
+          ? 'Bug Witness species database (approved records)'
+          : 'List built into the app (online species database not reached)']
       ],
       result: {
         basis: $('res-basis').textContent,
@@ -435,7 +443,7 @@
         var to = pr.toIndex >= discIndex ? inp.disc : posToDate(series, pr.toIndex + 1);
         return [fmtDate(from), fmtDate(to), String(pr.count), T.SOURCES[pr.source] || 'Missing'];
       }),
-      method: DATA.method.replace(/-/g, ' '),
+      paramSource: sourceText(),
       params: paramsForReport(results),
       adhCaption: $('adh-caption').textContent,
       notes: Array.prototype.map.call(document.querySelectorAll('.notes li'), function (li) { return li.textContent; })
@@ -513,22 +521,25 @@
     });
   }
 
+  // Each parameter set used (same species object entered twice counts once).
   function usedSpecies(results) {
-    var seen = {};
+    var list = [];
     results.forEach(function (r) {
-      var n = r.species.species;
-      seen[n] = seen[n] === undefined ? r.observedStage : Math.max(seen[n], r.observedStage);
+      var found = list.filter(function (u) { return u.sp === r.species; })[0];
+      if (found) found.maxStage = Math.max(found.maxStage, r.observedStage);
+      else list.push({ sp: r.species, maxStage: r.observedStage });
     });
-    return Object.keys(seen).map(function (n) {
-      return { sp: DATA.species.filter(function (s) { return s.species === n; })[0], maxStage: seen[n] };
-    });
+    return list;
   }
+
+  function methodOf(sp) { return String(sp.method || DATA.method || '').replace(/-/g, ' '); }
+  function refText(sp) { return sp.reference + (sp.doi ? ' (doi ' + sp.doi + ')' : ''); }
 
   function paramsForReport(results) {
     return usedSpecies(results).map(function (u) {
       return {
         species: u.sp.species,
-        detail: u.sp.family + ', ' + u.sp.reproduction + '. Reference: ' + u.sp.reference,
+        detail: u.sp.family + ', ' + u.sp.reproduction + '. Reference: ' + refText(u.sp) + '. Method: ' + methodOf(u.sp),
         rows: u.sp.stages.map(function (st, i) {
           return [st.stage, st.D0.toFixed(2), st.K.toFixed(1), i <= u.maxStage ? 'Yes' : 'No'];
         })
@@ -558,17 +569,10 @@
   });
 
   function renderParams(results) {
-    var seen = {};
-    var html = '<p class="hint">Method: ' + esc(DATA.method.replace(/-/g, ' ')) + '. D0 in °C, K in degree hours. Stages used in the calculation are highlighted.</p>';
-    results.forEach(function (r) {
-      var sp = r.species;
-      if (seen[sp.species] !== undefined) { seen[sp.species] = Math.max(seen[sp.species], r.observedStage); return; }
-      seen[sp.species] = r.observedStage;
-    });
-    Object.keys(seen).forEach(function (name) {
-      var sp = DATA.species.filter(function (s) { return s.species === name; })[0];
-      var maxStage = seen[name];
-      html += '<h3><em>' + esc(sp.species) + '</em> <span class="hint">(' + esc(sp.family) + ', ' + esc(sp.reproduction) + '). Reference: ' + esc(sp.reference) + '</span></h3>' +
+    var html = '<p class="hint">D0 in °C, K in degree hours. Stages used in the calculation are highlighted. ' + esc(sourceText()) + '</p>';
+    usedSpecies(results).forEach(function (u) {
+      var sp = u.sp, maxStage = u.maxStage;
+      html += '<h3><em>' + esc(sp.species) + '</em> <span class="hint">(' + esc(sp.family) + ', ' + esc(sp.reproduction) + '). Reference: ' + esc(refText(sp)) + '. Method: ' + esc(methodOf(sp)) + '</span></h3>' +
         '<div class="table-wrap"><table><thead><tr><th>Stage</th><th class="num">D0 (°C)</th><th class="num">K (degree hours)</th></tr></thead><tbody>' +
         sp.stages.map(function (st, i) {
           return '<tr class="' + (i <= maxStage ? 'primary' : '') + '"><td>' + esc(st.stage) + '</td><td class="num">' + st.D0.toFixed(2) + '</td><td class="num">' + st.K.toFixed(1) + '</td></tr>';
@@ -577,7 +581,23 @@
     $('params').innerHTML = html;
   }
 
+  function sourceText() {
+    return state.paramSource === 'online'
+      ? 'Species parameters were read from the Bug Witness species database (approved records).'
+      : 'Species parameters were read from the list built into the app, because the online species database could not be reached.';
+  }
+
   // ---------------------------------------------------------------- start
   initMap();
-  addSpeciesRow();
+  $('add-species').disabled = true;
+  $('species-source').textContent = 'Loading species…';
+  window.BWDB.loadSpecies().then(function (res) {
+    DATA = res.data;
+    state.paramSource = res.source;
+    $('species-source').textContent = res.source === 'online'
+      ? 'Species parameters: Bug Witness species database (' + DATA.species.length + ' approved species).'
+      : 'Species parameters: built in list (' + DATA.species.length + ' species). The online species database could not be reached.';
+    $('add-species').disabled = false;
+    addSpeciesRow();
+  });
 })();

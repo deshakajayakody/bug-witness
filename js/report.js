@@ -132,7 +132,7 @@
 
     // ---- Parameters
     heading('Developmental parameters used');
-    para('Method: ' + model.method + '. D0 is the developmental threshold in °C; K is the thermal constant in degree hours.', 9, MUTED);
+    para('D0 is the developmental threshold in °C; K is the thermal constant in degree hours. ' + model.paramSource, 9, MUTED);
     model.params.forEach(function (p) {
       ensure(30);
       doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(10); doc.setTextColor.apply(doc, INK);

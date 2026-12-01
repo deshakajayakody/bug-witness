@@ -37,6 +37,36 @@ body {
 .tagline { margin: 2px 0 0; font-size: .92rem; opacity: .9; }
 .version { font-size: .8rem; opacity: .85; white-space: nowrap; }
 
+.site-nav { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 12px; }
+.site-nav a { color: #fff; opacity: .85; text-decoration: none; font-size: .92rem; padding: 4px 0; border-bottom: 2px solid transparent; }
+.site-nav a:hover { opacity: 1; }
+.site-nav a[aria-current=page] { opacity: 1; border-bottom-color: #fff; font-weight: 600; }
+
+/* Submission and review pages */
+.stage-table input { min-height: 38px; }
+.stage-table td { padding: 6px; }
+.req { color: var(--error); }
+.check-row { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
+.check-row input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+textarea {
+  width: 100%; padding: 9px 10px; font: inherit; color: inherit; background: #fff;
+  border: 1px solid #b9c6c3; border-radius: 7px; min-height: 80px; resize: vertical;
+}
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.status.ok { background: #e6f2ea; color: #1e5a33; border: 1px solid #bcdcc6; }
+.sub-card { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
+.sub-card h3 { margin: 0 0 4px; }
+.sub-meta { font-size: .88rem; color: var(--muted); margin: 0 0 8px; }
+.sub-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.btn-approve { background: #1e6b3a; color: #fff; }
+.btn-reject { background: #fff; color: var(--error); border-color: #e0b9b6; }
+.pill { display: inline-block; font-size: .75rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--bg); }
+.pill.pending { background: #fff3d6; color: #7a5200; }
+.pill.approved { background: #e6f2ea; color: #1e5a33; }
+.pill.rejected { background: var(--error-soft); color: var(--error); }
+.tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.tabs button[aria-pressed=true] { background: var(--brand); color: #fff; }
+
 .privacy-note {
   margin: 18px 0; padding: 10px 14px; border-left: 4px solid var(--brand);
   background: var(--brand-soft); border-radius: 6px; font-size: .9rem;
