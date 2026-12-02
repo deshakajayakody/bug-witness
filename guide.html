@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>User guide: Bug Witness</title>
+  <meta name="description" content="How to use Bug Witness to estimate the minimum post mortem interval from fly larvae.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">BW</span>
+        <div>
+          <h1>Bug Witness</h1>
+          <p class="tagline">User guide</p>
+        </div>
+      </div>
+    </div>
+    <nav class="wrap site-nav" aria-label="Main">
+      <a href="index.html">Estimate PMImin</a>
+      <a href="submit.html">Submit species data</a>
+      <a href="review.html">Reviewers</a>
+      <a href="guide.html" aria-current="page">User guide</a>
+    </nav>
+  </header>
+
+  <main class="wrap guide" style="padding-top:18px">
+
+    <nav class="card guide-toc" aria-label="Contents">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#about">What Bug Witness does</a></li>
+        <li><a href="#when">When to use it</a></li>
+        <li><a href="#location">Step 1: Location</a></li>
+        <li><a href="#discovery">Step 2: Discovery date and time</a></li>
+        <li><a href="#species">Step 3: Species and most advanced stage</a></li>
+        <li><a href="#site-records">Step 4: Site temperature records</a></li>
+        <li><a href="#stages">Identifying the larval stage</a></li>
+        <li><a href="#results">Reading the results</a></li>
+        <li><a href="#limits">Limitations</a></li>
+        <li><a href="#privacy">Privacy</a></li>
+        <li><a href="#cite">How to cite Bug Witness</a></li>
+      </ol>
+    </nav>
+
+    <section class="card" id="about">
+      <h2>What Bug Witness does</h2>
+      <p>Bug Witness estimates the <strong>minimum post mortem interval (PMImin)</strong>: the shortest time that has
+        passed since flies first laid eggs or larvae on a body. It does this from the age of the oldest fly larvae or pupae found.</p>
+      <p>Fly development depends on temperature. Each developmental stage needs a fixed amount of heat above a lower
+        threshold temperature before it is complete. This heat is counted in <strong>accumulated degree hours</strong>.
+        Bug Witness takes the hourly temperatures at the site, counts the heat backwards in time from the moment of discovery,
+        and finds when the insects must have started developing.</p>
+      <p>The developmental parameters for each species (the threshold temperature D0 and the heat needed K for each stage)
+        come from published laboratory studies. The reference for each species is shown with the results.</p>
+    </section>
+
+    <section class="card" id="when">
+      <h2>When to use it</h2>
+      <p>Use Bug Witness when <strong>fly eggs, larvae or pupae</strong> have been collected from the remains, and you know:</p>
+      <ul>
+        <li>the species of the oldest insects (identified by a trained entomologist), and</li>
+        <li>their most advanced developmental stage.</li>
+      </ul>
+      <p>Do <strong>not</strong> use it when:</p>
+      <ul>
+        <li>the remains are <strong>skeletonised</strong>, or only dry tissue is left. By then the fly evidence no longer shows the time since death.</li>
+        <li>only <strong>empty puparia</strong> are found. The adult flies have already emerged, and that development is beyond what Bug Witness covers.</li>
+        <li>the species is not in the species list. Parameters from another species must not be used instead.</li>
+      </ul>
+      <p class="callout">Bug Witness is a tool to support an expert. The result should be interpreted by a forensic entomologist,
+        together with the scene information.</p>
+    </section>
+
+    <section class="card" id="location">
+      <h2>Step 1: Location</h2>
+      <p>Bug Witness needs the place where the remains were found, to look up the temperatures there. Use any one of these three ways:</p>
+      <ol>
+        <li><strong>Search for a place.</strong> Type at least two letters of a town or city name, then choose it from the list.
+          The map moves to that place and the coordinates are filled in.</li>
+        <li><strong>Type the coordinates</strong> as decimal degrees, for example latitude 6.9553 and longitude 79.9220.
+          Use a minus sign for places south of the equator or west of Greenwich.</li>
+        <li><strong>Click on the map.</strong> Zoom in with the + button or your mouse wheel and click the exact place.
+          A blue marker shows the chosen point. Use the <strong>Satellite</strong> switch at the top right of the map to see buildings,
+          roads and vegetation.</li>
+      </ol>
+      <p>The temperature data cover the whole world on a grid, so a point within a few hundred metres of the scene is enough.</p>
+    </section>
+
+    <section class="card" id="discovery">
+      <h2>Step 2: Discovery date and time</h2>
+      <p>Enter the date and time when the insects were <strong>collected</strong> (or the remains discovered, if collection followed straight away).
+        Use the <strong>local time at the site</strong>, the time a clock at the scene would have shown.</p>
+      <p>The temperature data are published about five days late. If the discovery was very recent, Bug Witness will tell you
+        that the data are not yet available. You can try again later, or upload site temperature records that cover the missing days.</p>
+    </section>
+
+    <section class="card" id="species">
+      <h2>Step 3: Species and most advanced stage</h2>
+      <ol>
+        <li>Choose the <strong>species</strong> from the list. The species are grouped by family.</li>
+        <li>Choose the <strong>most advanced stage found</strong> for that species. This is the <em>oldest</em> stage present,
+          not the most common one. For example, if most larvae are second instar but a few are third instar, choose third instar.</li>
+        <li>If more than one species was collected, click <strong>Add another species</strong> and repeat for each species.
+          Click <strong>Remove</strong> to delete a row.</li>
+      </ol>
+      <p>With several species, Bug Witness calculates each one separately. The main result is based on the species whose development
+        points to the <strong>earliest colonisation</strong>, because that species gives the longest minimum interval.
+        The results for all species are shown in a table.</p>
+    </section>
+
+    <section class="card" id="site-records">
+      <h2>Step 4: Site temperature records <span class="optional">Optional</span></h2>
+      <p>If temperatures were recorded at the scene before discovery, for example by a thermostat, a building management system
+        or a data logger, you can upload them. They replace the downloaded temperatures for the hours they cover. This is most useful
+        for remains found <strong>indoors</strong>, where the temperature can be very different from outside.</p>
+      <h3>File format</h3>
+      <ul>
+        <li>A <strong>CSV file</strong> (you can save one from Excel with File, Save As, CSV).</li>
+        <li><strong>Two columns:</strong> the date and time, then the temperature in &deg;C.</li>
+        <li>A heading row at the top is allowed.</li>
+        <li>Times must be in <strong>local time at the site</strong>.</li>
+        <li>One reading per hour is ideal. If there are several readings in the same hour, Bug Witness uses their average.</li>
+      </ul>
+      <p>Two date formats are accepted:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Format</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>Year first: YYYY/MM/DD HH:MM</td><td>2026/11/19 14:00</td></tr>
+            <tr><td>Day first: DD/MM/YYYY HH:MM</td><td>19/11/2026 14:00</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The year first date may also be written in the international style used in the template. A full stop can be used instead of the slash.
+        Day first dates are always read as day, then month.</p>
+      <p>Example file:</p>
+      <pre>datetime,temperature_C
+19/11/2026 00:00,26.5
+19/11/2026 01:00,26.1
+19/11/2026 02:00,25.8</pre>
+      <p>On the main page, click <strong>Download a CSV template</strong> for a ready made file to fill in.
+        After you choose a file, Bug Witness shows how many hourly values it read and the first and last time. Lines that could not be read
+        are listed so you can check them. Click <strong>Remove file</strong> to stop using it.</p>
+      <p>The file is read inside your browser only and is never uploaded.</p>
+    </section>
+
+    <section class="card" id="stages">
+      <h2>Identifying the larval stage</h2>
+      <p>The developmental stage of blow fly, flesh fly and house fly larvae is best identified from the <strong>posterior spiracles</strong>:
+        the two breathing openings on the flat rear end of the larva. Look at them with a hand lens or a stereo microscope.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Stage</th><th>What to look for</th></tr></thead>
+          <tbody>
+            <tr><td>Egg</td><td>White or cream, about 1 to 2 mm long, usually laid in clusters in wounds or natural openings.</td></tr>
+            <tr><td>First instar</td><td>Each posterior spiracle has <strong>one slit</strong>. The larva is small and has no spiracles at the front end.</td></tr>
+            <tr><td>Second instar</td><td>Each posterior spiracle has <strong>two slits</strong>.</td></tr>
+            <tr><td>Third instar</td><td>Each posterior spiracle has <strong>three slits</strong>, surrounded by a darker ring (the peritreme). Larvae that have
+              stopped feeding and left the body to find a place to pupate are still third instar.</td></tr>
+            <tr><td>Pupa</td><td>A hard, barrel shaped case (the puparium) that turns from cream to dark brown within a day.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Always examine several of the largest larvae. Size alone is not reliable, because larvae of the same stage vary in size
+        with food and temperature. Species identification and stage confirmation should be done by a trained entomologist.</p>
+    </section>
+
+    <section class="card" id="results">
+      <h2>Reading the results</h2>
+      <h3>PMImin range</h3>
+      <p>Bug Witness does not know exactly how far the oldest insects had progressed <em>within</em> their stage. It therefore gives two values:</p>
+      <ul>
+        <li><strong>Shortest PMImin:</strong> the insects had <em>only just reached</em> the observed stage. All earlier stages were complete.</li>
+        <li><strong>Longest PMImin:</strong> the insects had <em>completed</em> the observed stage and were about to move on to the next.</li>
+      </ul>
+      <p>The true minimum interval lies between these two values. Both are shown in hours and in days.
+        If the observed stage is the first stage (egg, or first instar for flesh flies), the shortest PMImin is zero.</p>
+      <h3>Colonisation window</h3>
+      <p>The colonisation window gives the same range as <strong>calendar dates and times</strong>: the period in which the flies
+        first laid eggs or larvae on the body. It is calculated by going back from the discovery time by the longest and the shortest PMImin.
+        Times are in local time at the site.</p>
+      <h3>All species and temperature sources</h3>
+      <p>The <strong>All species</strong> table shows the result for each species entered. The species used for the main result is marked.
+        The <strong>temperature source</strong> table shows, for each period, where the temperatures came from: ERA5 Land, ERA5
+        (used only where ERA5 Land has no value) or your site records.</p>
+      <h3>The two charts</h3>
+      <ul>
+        <li><strong>Temperature:</strong> the hourly temperature used for each hour, from the earliest possible colonisation to discovery.
+          The line colour shows the data source. Move the pointer over the line to see a value.</li>
+        <li><strong>Accumulated degree hours:</strong> how the heat needed for development built up from the estimated colonisation to discovery,
+          for the species used in the main result. The solid line is the longest PMImin and the dashed line is the shortest.
+          Steep parts of the lines are warm periods; flat parts are periods too cold for development.</li>
+      </ul>
+      <h3>PDF report</h3>
+      <p>Click <strong>Download PDF report</strong> at the top of the result to save a report. It contains the version of Bug Witness,
+        the date it was made, all inputs, the results for all species, the temperature sources, both charts, the developmental parameters used
+        with their references, and the notes. The PDF is made in your browser and saved straight to your device.</p>
+    </section>
+
+    <section class="card" id="limits">
+      <h2>Limitations</h2>
+      <p>The result is an estimate based on a model. Keep these limitations in mind:</p>
+      <ul>
+        <li><strong>Temperatures are grid averages.</strong> ERA5 Land values are averages over grid cells about 9 km wide (about 30 km for ERA5),
+          at 2 m above the ground. The real temperature at the body can differ, for example in shade, full sun, indoors, in a vehicle,
+          or when the body is buried or wrapped. Site temperature records reduce this error.</li>
+        <li><strong>Colonisation is assumed to happen at or shortly after death.</strong> If flies could not reach the body at first,
+          for example because it was indoors, wrapped, buried, or it was night, cold or raining, the real time since death is longer than the estimate.
+          This is why the result is a <em>minimum</em> interval.</li>
+        <li><strong>Heat from larval masses is not modelled.</strong> Large groups of feeding larvae produce their own heat and can be much warmer than the air.
+          They then develop faster than the air temperature predicts, so the estimate may be too long.</li>
+        <li><strong>Parameters come from constant temperature studies.</strong> The developmental parameters were measured in the laboratory at fixed
+          temperatures. Development under the changing temperatures of a real scene may be somewhat faster or slower.</li>
+        <li><strong>The range covers only the position within the observed stage.</strong> It does not include uncertainty in the developmental parameters,
+          errors in the temperature data, or the time before the flies arrived.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="privacy">
+      <h2>Privacy</h2>
+      <ul>
+        <li>All calculations, and the PDF report, run <strong>in your browser</strong>. Case details are never sent to or stored on any server.</li>
+        <li>To get the temperatures, only the <strong>coordinates and the dates</strong> are sent to <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open Meteo</a>.</li>
+        <li>If you use the place search, the name you type is sent to Open Meteo to find matching places.</li>
+        <li>Map images are loaded from OpenStreetMap or Esri for the area you are viewing.</li>
+        <li>Site temperature files are read in your browser and never uploaded.</li>
+        <li>The species list is read from the Bug Witness species database. Nothing about your case is sent to it.</li>
+        <li>Only the <strong>Submit species data</strong> form stores information: the parameters you submit and your name and email,
+          which only reviewers can see.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="cite">
+      <h2>How to cite Bug Witness</h2>
+      <p>If you use Bug Witness in casework, a report or a publication, please cite it as:</p>
+      <p class="cite-box">Jayakody D, Gunathilaka N, Perera N. 2026. <em>Bug Witness: minimum post mortem interval estimation
+        from fly larvae by thermal summation.</em> Version 0.2.0 [software]. University of Kelaniya, Sri Lanka.</p>
+      <p>Replace the version number with the one shown at the top of the main page, which is also printed on the PDF report.
+        Please also cite:</p>
+      <ul>
+        <li>the original studies of the developmental parameters used, listed with each species in the results and the PDF report, and</li>
+        <li>the temperature data: ERA5 Land and ERA5 reanalysis from the Copernicus Climate Change Service, obtained through Open Meteo.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Bug Witness is open source software released under the MIT licence.
+        Deshaka Jayakody, Nayana Gunathilaka, Nirmala Perera, University of Kelaniya.</p>
+    </div>
+  </footer>
+</body>
+</html>

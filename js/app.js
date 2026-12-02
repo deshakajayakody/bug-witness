@@ -599,13 +599,9 @@
   // ---------------------------------------------------------------- start
   initMap();
   $('add-species').disabled = true;
-  $('species-source').textContent = 'Loading species…';
   window.BWDB.loadSpecies().then(function (res) {
     DATA = res.data;
     state.paramSource = res.source;
-    $('species-source').textContent = res.source === 'online'
-      ? 'Species parameters: Bug Witness species database (' + DATA.species.length + ' approved species).'
-      : 'Species parameters: built in list (' + DATA.species.length + ' species). The online species database could not be reached.';
     $('add-species').disabled = false;
     addSpeciesRow();
   });
