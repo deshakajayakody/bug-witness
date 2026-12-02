@@ -156,6 +156,7 @@ input:focus, select:focus, button:focus-visible { outline: 3px solid rgba(31, 95
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .grid-2.tight { gap: 10px; margin-top: 12px; }
 
+.time-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .map { min-height: 300px; border-radius: 8px; border: 1px solid var(--line); z-index: 0; }
 
 .autocomplete { position: relative; }

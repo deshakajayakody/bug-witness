@@ -67,8 +67,11 @@
             <input type="date" id="disc-date" required>
           </div>
           <div>
-            <label for="disc-time">Time (local time at the site)</label>
-            <input type="time" id="disc-time" required>
+            <label for="disc-hour">Time (local time at the site)</label>
+            <div class="time-pair">
+              <select id="disc-hour" aria-label="Hour" required><option value="">Hour</option></select>
+              <select id="disc-min" aria-label="Minute" required><option value="">Minute</option></select>
+            </div>
           </div>
         </div>
       </section>

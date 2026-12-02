@@ -247,7 +247,8 @@
     if (isNaN(lat) || isNaN(lon)) errors.push('Choose a location: search for a place, click on the map or type coordinates.');
     else if (Math.abs(lat) > 90 || Math.abs(lon) > 180) errors.push('Latitude must be between −90 and 90, and longitude between −180 and 180.');
 
-    var dStr = $('disc-date').value, tStr = $('disc-time').value;
+    var hh = $('disc-hour').value, mm = $('disc-min').value;
+    var dStr = $('disc-date').value, tStr = (hh && mm) ? hh + ':' + mm : '';
     var disc = null;
     if (!dStr || !tStr) errors.push('Enter the discovery date and time.');
     else {
@@ -590,6 +591,18 @@
       ? 'Species parameters were read from the Bug Witness species database (approved records).'
       : 'Species parameters were read from the list built into the app, because the online species database could not be reached.';
   }
+
+  // Discovery time dropdowns: hours 00 to 23 with the 12 hour form, minutes in steps of 5.
+  (function fillTimeSelects() {
+    var hours = '', mins = '';
+    for (var h = 0; h < 24; h++) {
+      var h12 = h % 12 === 0 ? 12 : h % 12;
+      hours += '<option value="' + pad(h) + '">' + pad(h) + ' (' + h12 + ' ' + (h < 12 ? 'AM' : 'PM') + ')</option>';
+    }
+    for (var m = 0; m < 60; m += 5) mins += '<option value="' + pad(m) + '">' + pad(m) + '</option>';
+    $('disc-hour').insertAdjacentHTML('beforeend', hours);
+    $('disc-min').insertAdjacentHTML('beforeend', mins);
+  })();
 
   // ---------------------------------------------------------------- start
   initMap();
