@@ -247,10 +247,11 @@
     if (isNaN(lat) || isNaN(lon)) errors.push('Choose a location: search for a place, click on the map or type coordinates.');
     else if (Math.abs(lat) > 90 || Math.abs(lon) > 180) errors.push('Latitude must be between −90 and 90, and longitude between −180 and 180.');
 
-    var hh = $('disc-hour').value, mm = $('disc-min').value;
+    var hh = $('disc-hour').value, mm = readMinute();
     var dStr = $('disc-date').value, tStr = (hh && mm) ? hh + ':' + mm : '';
     var disc = null;
-    if (!dStr || !tStr) errors.push('Enter the discovery date and time.');
+    if (mm === null) { showMinuteError(true); errors.push(MINUTE_ERROR); }
+    else if (!dStr || !tStr) errors.push('Enter the discovery date and time.');
     else {
       var dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dStr), tm = /^(\d{2}):(\d{2})/.exec(tStr);
       if (!dm || !tm) errors.push('The discovery date or time is not valid.');
@@ -592,17 +593,39 @@
       : 'Species parameters were read from the list built into the app, because the online species database could not be reached.';
   }
 
-  // Discovery time dropdowns: hours 00 to 23 with the 12 hour form, minutes in steps of 5.
-  (function fillTimeSelects() {
+  // Discovery time: hour dropdown 00 to 23 with the 12 hour form; minute box (type or pick 00 to 59).
+  (function fillTimeInputs() {
     var hours = '', mins = '';
     for (var h = 0; h < 24; h++) {
       var h12 = h % 12 === 0 ? 12 : h % 12;
       hours += '<option value="' + pad(h) + '">' + pad(h) + ' (' + h12 + ' ' + (h < 12 ? 'AM' : 'PM') + ')</option>';
     }
-    for (var m = 0; m < 60; m += 5) mins += '<option value="' + pad(m) + '">' + pad(m) + '</option>';
+    for (var m = 0; m < 60; m++) mins += '<option value="' + pad(m) + '"></option>';
     $('disc-hour').insertAdjacentHTML('beforeend', hours);
-    $('disc-min').insertAdjacentHTML('beforeend', mins);
+    $('minute-list').innerHTML = mins;
   })();
+
+  var MINUTE_ERROR = 'Minute must be a whole number from 00 to 59.';
+
+  // Returns the minute as two digits ("07"), '' when empty, or null when invalid.
+  function readMinute() {
+    var v = $('disc-min').value.trim();
+    if (v === '') return '';
+    if (!/^\d{1,2}$/.test(v) || +v > 59) return null;
+    return pad(+v);
+  }
+  function showMinuteError(show) {
+    $('disc-min').setAttribute('aria-invalid', show ? 'true' : 'false');
+    $('disc-min-error').textContent = show ? MINUTE_ERROR : '';
+    $('disc-min-error').hidden = !show;
+  }
+  // Check while typing; tidy to two digits when the box is left or a value is picked.
+  $('disc-min').addEventListener('input', function () { showMinuteError(readMinute() === null); });
+  $('disc-min').addEventListener('change', function () {
+    var m = readMinute();
+    if (m) this.value = m;
+    showMinuteError(m === null);
+  });
 
   // ---------------------------------------------------------------- start
   initMap();

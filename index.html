@@ -70,8 +70,11 @@
             <label for="disc-hour">Time (local time at the site)</label>
             <div class="time-pair">
               <select id="disc-hour" aria-label="Hour" required><option value="">Hour</option></select>
-              <select id="disc-min" aria-label="Minute" required><option value="">Minute</option></select>
+              <input type="text" id="disc-min" list="minute-list" inputmode="numeric" maxlength="2" autocomplete="off"
+                placeholder="Minute" aria-label="Minute" aria-describedby="disc-min-error" required>
+              <datalist id="minute-list"></datalist>
             </div>
+            <p class="field-error" id="disc-min-error" role="alert" hidden></p>
           </div>
         </div>
       </section>

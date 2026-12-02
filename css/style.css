@@ -157,6 +157,8 @@ input:focus, select:focus, button:focus-visible { outline: 3px solid rgba(31, 95
 .grid-2.tight { gap: 10px; margin-top: 12px; }
 
 .time-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.field-error { color: var(--error); font-size: .88rem; font-weight: 600; margin: 6px 0 0; }
+input[aria-invalid=true] { border-color: var(--error); background: var(--error-soft); }
 .map { min-height: 300px; border-radius: 8px; border: 1px solid var(--line); z-index: 0; }
 
 .autocomplete { position: relative; }
