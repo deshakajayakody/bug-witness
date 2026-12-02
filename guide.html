@@ -44,6 +44,7 @@
         <li><a href="#limits">Limitations</a></li>
         <li><a href="#privacy">Privacy</a></li>
         <li><a href="#cite">How to cite Bug Witness</a></li>
+        <li><a href="#credits">Credits and data sources</a></li>
       </ol>
     </nav>
 
@@ -108,6 +109,9 @@
         <li>If more than one species was collected, click <strong>Add another species</strong> and repeat for each species.
           Click <strong>Remove</strong> to delete a row.</li>
       </ol>
+      <p>The species list is read from the Bug Witness species database, which holds approved parameters only.
+        If the database cannot be reached, Bug Witness uses the list built into the app instead. A yellow notice then appears
+        with the developmental parameters in the results, and the PDF report records which list was used.</p>
       <p>With several species, Bug Witness calculates each one separately. The main result is based on the species whose development
         points to the <strong>earliest colonisation</strong>, because that species gives the longest minimum interval.
         The results for all species are shown in a table.</p>
@@ -193,12 +197,18 @@
         <li><strong>Temperature:</strong> the hourly temperature used for each hour, from the earliest possible colonisation to discovery.
           The line colour shows the data source. Move the pointer over the line to see a value.</li>
         <li><strong>Accumulated degree hours:</strong> how the heat needed for development built up from the estimated colonisation to discovery,
-          for the species used in the main result. The solid line is the longest PMImin and the dashed line is the shortest.
+          for the species used in the main result. Each hour counts only the heat above the threshold temperature (D0) of the stage
+          that hour belongs to. The solid line is the longest PMImin and the dashed line is the shortest.
           Steep parts of the lines are warm periods; flat parts are periods too cold for development.</li>
       </ul>
+      <h3>Developmental parameters used</h3>
+      <p>For each species entered, this table lists every stage with its threshold temperature D0 in &deg;C and the heat needed K
+        in degree hours, together with the family, the type of reproduction, the published reference and the method.
+        The stages used in the calculation, from the first stage up to the observed stage, are highlighted.</p>
       <h3>PDF report</h3>
       <p>Click <strong>Download PDF report</strong> at the top of the result to save a report. It contains the version of Bug Witness,
-        the date it was made, all inputs, the results for all species, the temperature sources, both charts, the developmental parameters used
+        the date it was made, all inputs (including the reanalysis grid point used for the temperatures and its elevation,
+        and which species list was used), the results for all species, the temperature sources, both charts, the developmental parameters used
         with their references, and the notes. The PDF is made in your browser and saved straight to your device.</p>
     </section>
 
@@ -247,12 +257,35 @@
         <li>the temperature data: ERA5 Land and ERA5 reanalysis from the Copernicus Climate Change Service, obtained through Open Meteo.</li>
       </ul>
     </section>
+
+    <section class="card" id="credits">
+      <h2>Credits and data sources</h2>
+      <h3>Authors</h3>
+      <p>Deshaka Jayakody, Nayana Gunathilaka and Nirmala Perera, University of Kelaniya, Sri Lanka.
+        Bug Witness is open source software released under the MIT licence.
+        The source code is on <a href="https://github.com/deshakajayakody/bug-witness" target="_blank" rel="noopener">GitHub</a>.</p>
+      <h3>Temperature data</h3>
+      <ul>
+        <li>Hourly air temperature from the <strong>ERA5 Land</strong> and <strong>ERA5</strong> reanalysis datasets,
+          produced by the Copernicus Climate Change Service (C3S) at the European Centre for Medium Range Weather Forecasts (ECMWF).</li>
+        <li>Data delivered by the <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open Meteo</a> historical weather API,
+          which also provides the place search.</li>
+      </ul>
+      <h3>Maps</h3>
+      <ul>
+        <li>Street map: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.</li>
+        <li>Satellite imagery: Esri World Imagery. Tiles &copy; Esri. Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community.</li>
+      </ul>
+      <h3>Developmental parameters</h3>
+      <p>The developmental parameters come from the published studies cited with each species in the results and the PDF report.</p>
+      <h3>Software libraries</h3>
+      <p>Leaflet (map), Chart.js (charts), jsPDF and jsPDF AutoTable (PDF report) and the Supabase client (species database).</p>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>Bug Witness is open source software released under the MIT licence.
-        Deshaka Jayakody, Nayana Gunathilaka, Nirmala Perera, University of Kelaniya.</p>
+      <p>&copy; 2026 Bug Witness, University of Kelaniya<span class="sep" aria-hidden="true">&middot;</span>MIT licence<span class="sep" aria-hidden="true">&middot;</span><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open Meteo</a><span class="sep" aria-hidden="true">&middot;</span><a href="guide.html">User guide</a><span class="sep" aria-hidden="true">&middot;</span><a href="https://github.com/deshakajayakody/bug-witness" target="_blank" rel="noopener">Source code</a></p>
     </div>
   </footer>
 

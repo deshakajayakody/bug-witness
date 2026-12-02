@@ -77,9 +77,7 @@
       <section class="card">
         <h2><span class="step">3</span>Species and most advanced stage found</h2>
         <div id="species-rows"></div>
-        <button type="button" class="btn btn-secondary" id="add-species">Add another species</button>
-        <p class="hint guide-link">Not sure which stage you have? See the <a href="guide.html#stages">User guide</a>.</p>
-      </section>
+        <button type="button" class="btn btn-secondary" id="add-species">Add another species</button>      </section>
 
       <!-- 5. Site records -->
       <section class="card">
@@ -89,9 +87,7 @@
           <button type="button" class="btn btn-link" id="clear-csv" hidden>Remove file</button>
           <button type="button" class="btn btn-link" id="csv-template">Download a CSV template</button>
         </div>
-        <p class="hint" id="csv-summary"></p>
-        <p class="hint guide-link">See the <a href="guide.html#site-records">User guide</a> for the file format.</p>
-      </section>
+        <p class="hint" id="csv-summary"></p>      </section>
 
       <div class="actions">
         <button type="submit" class="btn btn-primary" id="run-btn">Estimate PMImin</button>
@@ -138,14 +134,10 @@
         <h2>Temperature</h2>
         <div class="chart-box"><canvas id="chart-temp"></canvas></div>
         <h3>Temperature source per period</h3>
-        <div class="table-wrap"><table id="tbl-sources"></table></div>
-        <p class="hint" id="grid-info"></p>
-      </div>
+        <div class="table-wrap"><table id="tbl-sources"></table></div>      </div>
 
       <div class="card">
-        <h2>Accumulated degree hours</h2>
-        <p class="hint" id="adh-caption"></p>
-        <div class="chart-box"><canvas id="chart-adh"></canvas></div>
+        <h2>Accumulated degree hours</h2>        <div class="chart-box"><canvas id="chart-adh"></canvas></div>
       </div>
 
       <div class="card">
@@ -157,10 +149,7 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>Bug Witness is open source software released under the MIT licence.
-        Deshaka Jayakody, Nayana Gunathilaka, Nirmala Perera, University of Kelaniya.</p>
-      <p>Temperature data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open Meteo</a>
-        (ERA5 Land and ERA5, Copernicus Climate Change Service). Map: &copy; OpenStreetMap contributors. Satellite imagery: &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community.</p>
+      <p>&copy; 2026 Bug Witness, University of Kelaniya<span class="sep" aria-hidden="true">&middot;</span>MIT licence<span class="sep" aria-hidden="true">&middot;</span><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open Meteo</a><span class="sep" aria-hidden="true">&middot;</span><a href="guide.html">User guide</a><span class="sep" aria-hidden="true">&middot;</span><a href="https://github.com/deshakajayakody/bug-witness" target="_blank" rel="noopener">Source code</a></p>
     </div>
   </footer>
 

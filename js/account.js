@@ -44,7 +44,6 @@
           '<label for="acc-pass">Password</label><input type="password" id="acc-pass" autocomplete="current-password">' +
           (state.error ? '<p class="account-error" role="alert">' + esc(state.error) + '</p>' : '') +
           '<button type="submit" class="btn btn-primary btn-small"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Logging in…' : 'Log in') + '</button>' +
-          '<p class="hint">Reviewer accounts are created by the Bug Witness team.</p>' +
           '</form>';
       }
       html += '</div>';

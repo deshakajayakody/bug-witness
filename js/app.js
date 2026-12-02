@@ -177,22 +177,18 @@
     row.innerHTML =
       '<div><label for="sp-' + rowCount + '">Species</label><select id="sp-' + rowCount + '" class="sp-select">' + speciesOptions() + '</select></div>' +
       '<div><label for="st-' + rowCount + '">Most advanced stage found</label><select id="st-' + rowCount + '" class="st-select" disabled><option value="">Choose species first</option></select></div>' +
-      '<div><button type="button" class="btn btn-remove">Remove</button></div>' +
-      '<div class="species-meta"></div>';
+      '<div><button type="button" class="btn btn-remove">Remove</button></div>';
     var spSel = row.querySelector('.sp-select'), stSel = row.querySelector('.st-select');
     spSel.addEventListener('change', function () {
       var sp = DATA.species[spSel.value];
-      var meta = row.querySelector('.species-meta');
       if (!sp) {
-        stSel.innerHTML = '<option value="">Choose species first</option>'; stSel.disabled = true; meta.textContent = '';
+        stSel.innerHTML = '<option value="">Choose species first</option>'; stSel.disabled = true;
         return;
       }
       stSel.disabled = false;
       stSel.innerHTML = '<option value="">Choose stage</option>' + sp.stages.map(function (st, i) {
         return '<option value="' + i + '">' + esc(st.stage) + '</option>';
       }).join('');
-      meta.innerHTML = '<em>' + esc(sp.species) + '</em>, ' + esc(sp.family) + ', ' + esc(sp.reproduction) +
-        '. Parameters: ' + esc(refText(sp)) + '.';
     });
     row.querySelector('.btn-remove').addEventListener('click', function () {
       row.remove(); refreshRemoveButtons();
@@ -404,9 +400,6 @@
         var to = pr.toIndex >= discIndex ? inp.disc : posToDate(series, pr.toIndex + 1);
         return '<tr><td>' + fmtDate(from) + '</td><td>' + fmtDate(to) + '</td><td class="num">' + pr.count + '</td><td>' + esc(T.SOURCES[pr.source] || 'Missing') + '</td></tr>';
       }).join('') + '</tbody>';
-    $('grid-info').textContent = 'Reanalysis grid point used: latitude ' + archive.gridLat.toFixed(3) + ', longitude ' + archive.gridLon.toFixed(3) +
-      ', elevation ' + Math.round(archive.elevation) + ' m. Requested location: ' + inp.lat.toFixed(4) + ', ' + inp.lon.toFixed(4) +
-      (state.placeName ? ' (' + state.placeName + ')' : '') + '.';
 
     $('results').hidden = false; // must be visible before the charts are drawn, so they get a size
     renderCharts(series, discIndex, discFrac, earliestIndex, p);
@@ -454,7 +447,7 @@
       }),
       paramSource: sourceText(),
       params: paramsForReport(results),
-      adhCaption: $('adh-caption').textContent,
+      adhCaption: state.adhCaption,
       notes: Array.prototype.map.call(document.querySelectorAll('.notes li'), function (li) { return li.textContent; })
     };
 
@@ -513,8 +506,9 @@
         data: forward(p.shortest), borderColor: '#b5652a', backgroundColor: '#b5652a', borderWidth: 2, borderDash: [6, 4], pointRadius: 0
       });
     }
-    $('adh-caption').innerHTML = 'Degree hours accumulated from the estimated colonisation to discovery for <em>' + esc(p.species.species) +
-      '</em>, using the stage specific developmental threshold (D0) of each stage.';
+    // Caption used in the PDF report only.
+    state.adhCaption = 'Degree hours accumulated from the estimated colonisation to discovery for ' + p.species.species +
+      ', using the stage specific developmental threshold (D0) of each stage.';
     state.charts.adh = new Chart($('chart-adh'), {
       type: 'line',
       data: { datasets: adhSets },
@@ -578,10 +572,11 @@
   });
 
   function renderParams(results) {
-    var html = '<p class="hint">D0 in °C, K in degree hours. Stages used in the calculation are highlighted. ' + esc(sourceText()) + '</p>';
+    // Only warn when the built in list had to be used; the source is always recorded in the PDF.
+    var html = state.paramSource === 'online' ? '' : '<p class="notice">' + esc(sourceText()) + '</p>';
     usedSpecies(results).forEach(function (u) {
       var sp = u.sp, maxStage = u.maxStage;
-      html += '<h3><em>' + esc(sp.species) + '</em> <span class="hint">(' + esc(sp.family) + ', ' + esc(sp.reproduction) + '). Reference: ' + esc(refText(sp)) + '. Method: ' + esc(methodOf(sp)) + '</span></h3>' +
+      html += '<h3><em>' + esc(sp.species) + '</em> <span class="param-detail">(' + esc(sp.family) + ', ' + esc(sp.reproduction) + '). Reference: ' + esc(refText(sp)) + '. Method: ' + esc(methodOf(sp)) + '</span></h3>' +
         '<div class="table-wrap"><table><thead><tr><th>Stage</th><th class="num">D0 (°C)</th><th class="num">K (degree hours)</th></tr></thead><tbody>' +
         sp.stages.map(function (st, i) {
           return '<tr class="' + (i <= maxStage ? 'primary' : '') + '"><td>' + esc(st.stage) + '</td><td class="num">' + st.D0.toFixed(2) + '</td><td class="num">' + st.K.toFixed(1) + '</td></tr>';
