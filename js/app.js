@@ -57,10 +57,19 @@
       return;
     }
     state.map = L.map('map', { worldCopyJump: true }).setView([15, 20], 2);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      maxZoom: 19, subdomains: 'abcd',
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
-    }).addTo(state.map);
+    // Base maps: both free worldwide, no API key needed.
+    var streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+    });
+    var satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: 'Tiles &copy; Esri. Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+    });
+    // OpenStreetMap blocks pages opened directly from disk (no referrer is sent),
+    // so start on Satellite in that case. On the website, start on the street map.
+    (location.protocol === 'file:' ? satellite : streets).addTo(state.map);
+    L.control.layers({ 'Map': streets, 'Satellite': satellite }, null, { collapsed: false }).addTo(state.map);
     state.map.on('click', function (e) {
       var ll = e.latlng.wrap();
       setLocation(ll.lat, ll.lng, '', false);

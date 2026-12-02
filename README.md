@@ -118,7 +118,8 @@ jsPDF and jsPDF AutoTable are loaded from a CDN.
 * Temperature data: Open Meteo historical weather API, based on ERA5 Land and
   ERA5 reanalysis from the Copernicus Climate Change Service (C3S).
 * Place search: Open Meteo geocoding API.
-* Map tiles: © OpenStreetMap contributors, © CARTO.
+* Map tiles: © OpenStreetMap contributors. Satellite imagery: © Esri, Maxar,
+  Earthstar Geographics, and the GIS User Community (Esri World Imagery).
 
 ## Citation
 
