@@ -18,22 +18,19 @@
           <p class="tagline">Minimum post mortem interval (PMImin) from fly larvae by thermal summation</p>
         </div>
       </div>
-      <span class="version" id="app-version"></span>
+      <div class="header-right">
+        <span class="version" id="app-version"></span>
+        <div class="account" id="account"></div>
+      </div>
     </div>
     <nav class="wrap site-nav" aria-label="Main">
       <a href="index.html" aria-current="page">Estimate PMImin</a>
       <a href="submit.html">Submit species data</a>
-      <a href="review.html">Reviewers</a>
       <a href="guide.html">User guide</a>
     </nav>
   </header>
 
-  <main class="wrap">
-    <p class="privacy-note">
-      All calculations run in your browser. Case details are never sent to or stored on any server.
-      Only the coordinates and dates are sent to Open Meteo to retrieve temperatures.
-    </p>
-
+  <main class="wrap" style="padding-top:18px">
     <form id="case-form" novalidate>
       <!-- 1. Location -->
       <section class="card">
@@ -179,5 +176,6 @@
   <script src="js/temperature.js"></script>
   <script src="js/report.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/account.js"></script>
 </body>
 </html>

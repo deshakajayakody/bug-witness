@@ -49,22 +49,16 @@
       $('l-pass').value = '';
       if (res.error) { setStatus('Log in failed. Check your email and password.', 'error'); return; }
       setStatus('');
-      start(res.data.user);
+      // The auth listener at the bottom shows the submissions.
     });
   });
 
   $('logout-btn').addEventListener('click', function () {
-    client.auth.signOut().then(function () {
-      $('who').textContent = '';
-      $('sub-list').innerHTML = '';
-      setStatus('You have logged out.', 'ok');
-      show('login');
-    });
+    client.auth.signOut(); // the auth listener at the bottom updates the page
   });
 
   // ---------------------------------------------------------------- after log in
   function start(user) {
-    $('who').textContent = user.email;
     client.from('reviewers').select('user_id').eq('user_id', user.id).maybeSingle().then(function (res) {
       if (res.error || !res.data) {
         setStatus('This account is not a reviewer. Ask the Bug Witness team to add you, or log out.', 'error');
@@ -171,9 +165,20 @@
   });
 
   // ---------------------------------------------------------------- start
-  client.auth.getSession().then(function (res) {
-    var session = res.data && res.data.session;
-    if (session && session.user) start(session.user);
-    else show('login');
+  // Follows log in and log out, whether done here or with the login icon in the header.
+  var currentId = null;
+  client.auth.onAuthStateChange(function (event, session) {
+    setTimeout(function () { // run outside the callback, as Supabase recommends
+      var user = session && session.user;
+      if (user) {
+        if (user.id !== currentId) { currentId = user.id; setStatus(''); start(user); }
+      } else {
+        var wasIn = currentId !== null;
+        currentId = null;
+        $('sub-list').innerHTML = '';
+        show('login');
+        if (wasIn) setStatus('You have logged out.', 'ok');
+      }
+    }, 0);
   });
 })();
