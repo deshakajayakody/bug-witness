@@ -162,7 +162,7 @@
         var sp = DATA.species[i];
         // When a species has more than one approved parameter set, show the reference too.
         var dup = DATA.species.filter(function (s) { return s.species === sp.species; }).length > 1;
-        html += '<option value="' + i + '">' + esc(sp.species + (dup ? ' (' + sp.reference + ')' : '')) + '</option>';
+        html += '<option value="' + i + '"' + (dup ? ' data-dup="1"' : '') + '>' + esc(sp.species + (dup ? ' (' + sp.reference + ')' : '')) + '</option>';
       });
       html += '</optgroup>';
     });
@@ -194,6 +194,14 @@
       row.remove(); refreshRemoveButtons();
     });
     $('species-rows').appendChild(row);
+    // Show the species list with italic scientific names (family headings stay upright).
+    if (window.BWPicker) {
+      window.BWPicker.attach(spSel, function (o) {
+        var sp = DATA.species[o.value];
+        if (!sp) return esc(o.text);
+        return '<em>' + esc(sp.species) + '</em>' + (o.getAttribute('data-dup') ? ' (' + esc(sp.reference) + ')' : '');
+      });
+    }
     refreshRemoveButtons();
   }
   function refreshRemoveButtons() {
@@ -417,9 +425,12 @@
         ['Reanalysis grid point', archive.gridLat.toFixed(3) + ', ' + archive.gridLon.toFixed(3) + ', elevation ' + Math.round(archive.elevation) + ' m'],
         ['Time zone', archive.timezone + ' (' + archive.timezoneAbbr + ')'],
         ['Discovery', fmtDate(inp.disc) + ' (local time at the site)'],
+        // Third item: the same text split into parts, so the PDF can print species names in italics.
         ['Species and most advanced stage found', results.map(function (r) {
           return r.species.species + ': ' + r.species.stages[r.observedStage].stage;
-        }).join('\n')],
+        }).join('\n'), results.map(function (r) {
+          return [{ t: r.species.species, i: true }, { t: ': ' + r.species.stages[r.observedStage].stage }];
+        })],
         ['Site temperature records', state.site
           ? (state.siteName || 'Uploaded file') + ', ' + state.site.hours + ' hourly values from ' +
             fmtDate(T.keyToDate(state.site.first)) + ' to ' + fmtDate(T.keyToDate(state.site.last))
@@ -429,14 +440,19 @@
           : 'List built into the app (online species database not reached)']
       ],
       result: {
-        basis: $('res-basis').textContent,
+        basis: results.length > 1
+          ? [{ t: 'Based on ' }, { t: p.species.species, i: true },
+             { t: ' (' + stageName(p) + '), the species whose development indicates the earliest colonisation.' }]
+          : [{ t: 'Based on ' }, { t: p.species.species, i: true },
+             { t: ', most advanced stage found: ' + stageName(p) + '.' }],
         hours: $('res-hours').textContent,
         days: $('res-days').textContent,
         window: $('res-window').textContent,
         tz: 'Local time at the site (' + archive.timezone + ', ' + archive.timezoneAbbr + ')'
       },
-      speciesRows: results.map(function (r, i) {
-        return [r.species.species + (i === pi && results.length > 1 ? ' (basis)' : ''),
+      basisRow: results.length > 1 ? pi : -1, // printed in bold in the PDF table
+      speciesRows: results.map(function (r) {
+        return [r.species.species,
           r.species.stages[r.observedStage].stage,
           fmtH(r.shortest.hours) + ' to ' + fmtH(r.longest.hours),
           fmtD(r.shortest.hours) + ' to ' + fmtD(r.longest.hours),
@@ -459,6 +475,8 @@
 
   function renderCharts(series, discIndex, discFrac, earliestIndex, p) {
     if (typeof Chart === 'undefined') return;
+    Chart.defaults.font.family = '"Times New Roman", Times, serif';
+    Chart.defaults.font.size = 13;
     Object.keys(state.charts).forEach(function (k) { state.charts[k].destroy(); });
     state.charts = {};
     var discPos = discIndex + discFrac;
@@ -509,8 +527,9 @@
       });
     }
     // Caption used in the PDF report only.
-    state.adhCaption = 'Degree hours accumulated from the estimated colonisation to discovery for ' + p.species.species +
-      ', using the stage specific developmental threshold (D0) of each stage.';
+    state.adhCaption = [{ t: 'Degree hours accumulated from the estimated colonisation to discovery for ' },
+      { t: p.species.species, i: true },
+      { t: ', using the stage specific developmental threshold (D0) of each stage.' }];
     state.charts.adh = new Chart($('chart-adh'), {
       type: 'line',
       data: { datasets: adhSets },

@@ -137,15 +137,32 @@
     var btn = e.target.closest('button[data-act]');
     if (!btn) return;
     var card = btn.closest('.sub-card');
-    var id = card.getAttribute('data-id');
-    var notes = card.querySelector('.review-notes').value.trim() || null;
     var act = btn.getAttribute('data-act');
     var species = card.querySelector('h3 em').textContent;
-    var question = act === 'approve'
-      ? 'Approve ' + species + '? It will be added to the species list used by the app.'
-      : 'Reject ' + species + '?';
-    if (!window.confirm(question)) return;
 
+    // First click: ask for confirmation inside the card (so the species name can be shown in italics).
+    if (act === 'approve' || act === 'reject') {
+      var box = card.querySelector('.confirm-box');
+      if (box) box.remove();
+      box = document.createElement('div');
+      box.className = 'confirm-box';
+      box.innerHTML = '<p>' + (act === 'approve'
+          ? 'Approve <em>' + esc(species) + '</em>? It will be added to the species list used by the app.'
+          : 'Reject the submission for <em>' + esc(species) + '</em>?') + '</p>' +
+        '<div class="sub-actions">' +
+        '<button type="button" class="btn ' + (act === 'approve' ? 'btn-approve' : 'btn-reject') + '" data-act="confirm-' + act + '">' +
+        (act === 'approve' ? 'Yes, approve' : 'Yes, reject') + '</button>' +
+        '<button type="button" class="btn btn-secondary" data-act="cancel" style="margin-top:0">Cancel</button></div>';
+      card.appendChild(box);
+      box.querySelector('button').focus();
+      return;
+    }
+    if (act === 'cancel') { card.querySelector('.confirm-box').remove(); return; }
+
+    // Confirmed.
+    act = act === 'confirm-approve' ? 'approve' : 'reject';
+    var id = card.getAttribute('data-id');
+    var notes = card.querySelector('.review-notes').value.trim() || null;
     Array.prototype.forEach.call(card.querySelectorAll('button'), function (b) { b.disabled = true; });
     var fn = act === 'approve' ? 'approve_submission' : 'reject_submission';
     client.rpc(fn, { p_id: id, p_notes: notes }).then(function (res) {

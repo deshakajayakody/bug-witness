@@ -15,7 +15,6 @@
         <span class="brand-mark" aria-hidden="true">BW</span>
         <div>
           <h1>Bug Witness</h1>
-          <p class="tagline">Minimum post mortem interval (PMImin) from fly larvae by thermal summation</p>
         </div>
       </div>
       <div class="header-right">
@@ -139,6 +138,7 @@
       <div class="card">
         <h2>Temperature</h2>
         <div class="chart-box"><canvas id="chart-temp"></canvas></div>
+        <p class="chart-credit">Temperature data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open Meteo</a> (ERA5 Land and ERA5)</p>
         <h3>Temperature source per period</h3>
         <div class="table-wrap"><table id="tbl-sources"></table></div>      </div>
 
@@ -155,7 +155,7 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>&copy; 2026 Bug Witness, University of Kelaniya<span class="sep" aria-hidden="true">&middot;</span>MIT licence<span class="sep" aria-hidden="true">&middot;</span><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open Meteo</a><span class="sep" aria-hidden="true">&middot;</span><a href="guide.html">User guide</a><span class="sep" aria-hidden="true">&middot;</span><a href="https://github.com/deshakajayakody/bug-witness" target="_blank" rel="noopener">Source code</a></p>
+      <p>&copy; 2026 Bug Witness</p>
     </div>
   </footer>
 
@@ -167,6 +167,7 @@
   <script src="js/config.js"></script>
   <script src="js/species-data.js"></script>
   <script src="js/db.js"></script>
+  <script src="js/picker.js"></script>
   <script src="js/calc.js"></script>
   <script src="js/temperature.js"></script>
   <script src="js/report.js"></script>
