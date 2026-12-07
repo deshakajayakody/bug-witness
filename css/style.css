@@ -29,10 +29,7 @@ body {
 .site-header { background: var(--brand); color: #fff; padding: 18px 0; }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .brand { display: flex; align-items: center; gap: 14px; }
-.brand-mark {
-  display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 10px;
-  background: #fff; color: var(--brand); font-weight: 800; letter-spacing: .5px; flex: none;
-}
+.brand-logo { display: block; width: auto; height: 64px; flex: none; }
 .site-header h1 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
 .tagline { margin: 2px 0 0; font-size: .92rem; opacity: .9; }
 .version { font-size: .8rem; opacity: .85; white-space: nowrap; }

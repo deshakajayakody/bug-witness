@@ -13,6 +13,23 @@
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
+  // The light logo (js/logo-data.js) is turned into a PNG picture once, when the page opens,
+  // because the PDF library cannot draw SVG. If it is not ready, the report is made without it.
+  var logoPng = null;
+  (function prepareLogo() {
+    if (!global.BW_LOGO_LIGHT_SVG) return;
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var c = document.createElement('canvas');
+        c.width = 240; c.height = 240; // enough for 18 mm at print quality, keeps the PDF small
+        c.getContext('2d').drawImage(img, 0, 0, 240, 240);
+        logoPng = c.toDataURL('image/png');
+      } catch (e) { logoPng = null; }
+    };
+    img.src = global.BW_LOGO_LIGHT_SVG;
+  })();
+
   // The device's offset from UTC, for example "UTC+05:30".
   function utcOffset(d) {
     var mins = -d.getTimezoneOffset();
@@ -113,11 +130,16 @@
     // ---- Title block
     doc.setFillColor.apply(doc, BRAND);
     doc.rect(0, 0, W, 26, 'F');
+    var titleX = M;
+    if (logoPng) {
+      doc.addImage(logoPng, 'PNG', M - 2, 4, 18, 18, 'bw-logo', 'FAST'); // light logo, 18 mm square
+      titleX = M + 18;
+    }
     doc.setTextColor(255);
     doc.setFont(FONT, 'bold'); doc.setFontSize(21);
-    doc.text(model.appName, M, 12);
+    doc.text(model.appName, titleX, 12);
     doc.setFont(FONT, 'normal'); doc.setFontSize(11);
-    doc.text('Minimum post mortem interval (PMImin) report', M, 19);
+    doc.text('Minimum post mortem interval (PMImin) report', titleX, 19);
     doc.setFontSize(9.5);
     doc.text('Version ' + model.version, W - M, 12, { align: 'right' });
     doc.text('Generated ' + generated, W - M, 19, { align: 'right' });
