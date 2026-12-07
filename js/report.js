@@ -35,7 +35,6 @@
     var H = doc.internal.pageSize.getHeight();
     var M = 15;              // page margin
     var CW = W - 2 * M;      // content width
-    var K = doc.internal.scaleFactor;
     var y = M;
 
     var now = new Date();
@@ -95,33 +94,18 @@
       y += lines.length * lh + 1.5;
     }
 
-    // Table cells can carry text parts for italic names: { body row index: [ [parts], [parts] ] }.
-    function table(head, body, opts, richCells) {
+    // Every table uses Times. Species names always sit in a cell of their own, set in italics.
+    function table(head, body, opts) {
       var o = {
         startY: y, margin: { left: M, right: M, bottom: 18 },
         head: head ? [head] : undefined, body: body,
         theme: 'grid',
         styles: { font: FONT, fontSize: 10, cellPadding: 1.8, textColor: INK, lineColor: [217, 225, 223], lineWidth: 0.2, valign: 'top' },
-        headStyles: { fillColor: BRAND, textColor: 255, fontStyle: 'bold' },
+        headStyles: { font: FONT, fillColor: BRAND, textColor: 255, fontStyle: 'bold' },
+        bodyStyles: { font: FONT },
         alternateRowStyles: { fillColor: [247, 249, 248] }
       };
       for (var k in opts) o[k] = opts[k];
-      if (richCells) {
-        // Let AutoTable size the cell from the plain text, then draw the text again with italics.
-        o.willDrawCell = function (d) {
-          if (d.section === 'body' && d.column.index === 1 && richCells[d.row.index]) d.cell.text = [];
-        };
-        o.didDrawCell = function (d) {
-          var rich = d.section === 'body' && d.column.index === 1 && richCells[d.row.index];
-          if (!rich) return;
-          var fs = d.cell.styles.fontSize;
-          var lh = fs / K * 1.15;
-          var x = d.cell.x + d.cell.padding('left');
-          var top = d.cell.y + d.cell.padding('top') + fs / K * 0.85;
-          doc.setFontSize(fs); doc.setTextColor.apply(doc, INK);
-          rich.forEach(function (line, n) { drawRichLine(line, x, top + n * lh, 'normal'); });
-        };
-      }
       doc.autoTable(o);
       y = doc.lastAutoTable.finalY + 4;
     }
@@ -155,16 +139,19 @@
     heading('Notes');
     model.notes.forEach(function (n) { para('•  ' + n, 10.2); });
 
-    // ---- Inputs (the species row has italic names)
+    // ---- Inputs (each species has its own row; the name is set in italics)
     heading('Inputs');
-    var inputRich = {};
+    var italicRows = {};
     var inputBody = model.inputs.map(function (row, n) {
-      if (row[2]) inputRich[n] = row[2];
+      if (row[2] && row[2].italic) italicRows[n] = true;
       return [row[0], row[1]];
     });
     table(null, inputBody, {
-      columnStyles: { 0: { fontStyle: 'bold', cellWidth: 58 } }
-    }, inputRich);
+      columnStyles: { 0: { fontStyle: 'bold', cellWidth: 58 } },
+      didParseCell: function (d) {
+        if (d.section === 'body' && d.column.index === 1 && italicRows[d.row.index]) d.cell.styles.fontStyle = 'italic';
+      }
+    });
 
     // ---- All species (names in italics; the species used for the main result in bold)
     heading('Results for all species');
@@ -209,12 +196,14 @@
     heading('Developmental parameters used');
     para('D0 is the developmental threshold in °C; K is the thermal constant in degree hours. ' + model.paramSource, 10, MUTED);
     model.params.forEach(function (p) {
-      ensure(30);
-      doc.setFont(FONT, 'bolditalic'); doc.setFontSize(11); doc.setTextColor.apply(doc, INK);
-      doc.text(p.species, M, y + 3.5);
-      y += 5;
-      para(p.detail, 9.8, MUTED);
-      table(['Stage', 'D0 (°C)', 'K (degree hours)', 'Used in calculation'], p.rows, {
+      ensure(40);
+      // Title rows of the table: the species name in a cell of its own (bold italic), then its details.
+      table(null, p.rows, {
+        head: [
+          [{ content: p.species, colSpan: 4, styles: { font: FONT, fontStyle: 'bolditalic', fontSize: 11, fillColor: SOFT, textColor: INK } }],
+          [{ content: p.detail, colSpan: 4, styles: { font: FONT, fontStyle: 'normal', fontSize: 9.8, fillColor: [255, 255, 255], textColor: MUTED } }],
+          ['Stage', 'D0 (°C)', 'K (degree hours)', 'Used in calculation']
+        ],
         columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' } }
       });
     });

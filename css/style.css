@@ -199,8 +199,10 @@ input:focus, select:focus, button:focus-visible { outline: 3px solid rgba(31, 95
   list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 7px;
   box-shadow: 0 8px 22px rgba(0,0,0,.14); max-height: 320px; overflow-y: auto; outline: none;
 }
-.picker-group { padding: 8px 12px 4px; font-size: .8rem; font-weight: 700; color: var(--muted); }
-.picker-option { padding: 9px 12px 9px 20px; cursor: pointer; }
+.picker-list, .picker-btn { font-family: "Times New Roman", Times, serif; }
+.picker-group { padding: 8px 12px 4px; font-size: .92rem; font-weight: 700; font-style: normal; color: var(--ink); }
+.picker-option { padding: 9px 12px 9px 22px; cursor: pointer; }
+.picker-option em, .picker-value em { font-style: italic; }
 .picker-option.active { background: var(--brand-soft); }
 .picker-option[aria-selected=true] { font-weight: 700; }
 

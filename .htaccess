@@ -1,0 +1,8 @@
+# Bug Witness: tell browsers to check for a newer version of each page every time,
+# so updates appear straight away. CSS and JavaScript files carry a version number in
+# their links (see tools/set-asset-version.ps1), so they can still be kept for longer.
+<IfModule mod_headers.c>
+  <FilesMatch "\.html?$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

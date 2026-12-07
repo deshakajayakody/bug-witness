@@ -424,13 +424,17 @@
         ['Coordinates', inp.lat.toFixed(4) + ', ' + inp.lon.toFixed(4) + ' (decimal degrees)'],
         ['Reanalysis grid point', archive.gridLat.toFixed(3) + ', ' + archive.gridLon.toFixed(3) + ', elevation ' + Math.round(archive.elevation) + ' m'],
         ['Time zone', archive.timezone + ' (' + archive.timezoneAbbr + ')'],
-        ['Discovery', fmtDate(inp.disc) + ' (local time at the site)'],
-        // Third item: the same text split into parts, so the PDF can print species names in italics.
-        ['Species and most advanced stage found', results.map(function (r) {
-          return r.species.species + ': ' + r.species.stages[r.observedStage].stage;
-        }).join('\n'), results.map(function (r) {
-          return [{ t: r.species.species, i: true }, { t: ': ' + r.species.stages[r.observedStage].stage }];
-        })],
+        ['Discovery', fmtDate(inp.disc) + ' (local time at the site)']
+      ].concat(
+        // One "Species" row (printed in italics in the PDF) and one "Most advanced stage" row per species.
+        results.reduce(function (rows, r, k) {
+          var n = results.length > 1 ? ' ' + (k + 1) : '';
+          return rows.concat([
+            ['Species' + n, r.species.species, { italic: true }],
+            ['Most advanced stage' + n, r.species.stages[r.observedStage].stage]
+          ]);
+        }, [])
+      ).concat([
         ['Site temperature records', state.site
           ? (state.siteName || 'Uploaded file') + ', ' + state.site.hours + ' hourly values from ' +
             fmtDate(T.keyToDate(state.site.first)) + ' to ' + fmtDate(T.keyToDate(state.site.last))
@@ -438,7 +442,7 @@
         ['Species parameter source', state.paramSource === 'online'
           ? 'Bug Witness species database (approved records)'
           : 'List built into the app (online species database not reached)']
-      ],
+      ]),
       result: {
         basis: results.length > 1
           ? [{ t: 'Based on ' }, { t: p.species.species, i: true },
