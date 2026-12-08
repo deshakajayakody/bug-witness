@@ -1,6 +1,3 @@
-// Bug Witness: reviewer page. Reviewers log in with Supabase Auth, then approve or
-// reject submissions. The database rules (Row Level Security) make sure only
-// accounts listed in the reviewers table can see or change submissions.
 (function () {
   'use strict';
 
@@ -37,7 +34,6 @@
     return;
   }
 
-  // ---------------------------------------------------------------- log in and out
   $('login-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var email = $('l-email').value.trim(), pass = $('l-pass').value;
@@ -49,15 +45,13 @@
       $('l-pass').value = '';
       if (res.error) { setStatus('Log in failed. Check your email and password.', 'error'); return; }
       setStatus('');
-      // The auth listener at the bottom shows the submissions.
     });
   });
 
   $('logout-btn').addEventListener('click', function () {
-    client.auth.signOut(); // the auth listener at the bottom updates the page
+    client.auth.signOut();
   });
 
-  // ---------------------------------------------------------------- after log in
   function start(user) {
     client.from('reviewers').select('user_id').eq('user_id', user.id).maybeSingle().then(function (res) {
       if (res.error || !res.data) {
@@ -140,7 +134,6 @@
     var act = btn.getAttribute('data-act');
     var species = card.querySelector('h3 em').textContent;
 
-    // First click: ask for confirmation inside the card (so the species name can be shown in italics).
     if (act === 'approve' || act === 'reject') {
       var box = card.querySelector('.confirm-box');
       if (box) box.remove();
@@ -159,7 +152,6 @@
     }
     if (act === 'cancel') { card.querySelector('.confirm-box').remove(); return; }
 
-    // Confirmed.
     act = act === 'confirm-approve' ? 'approve' : 'reject';
     var id = card.getAttribute('data-id');
     var notes = card.querySelector('.review-notes').value.trim() || null;
@@ -181,11 +173,9 @@
     });
   });
 
-  // ---------------------------------------------------------------- start
-  // Follows log in and log out, whether done here or with the login icon in the header.
   var currentId = null;
   client.auth.onAuthStateChange(function (event, session) {
-    setTimeout(function () { // run outside the callback, as Supabase recommends
+    setTimeout(function () {
       var user = session && session.user;
       if (user) {
         if (user.id !== currentId) { currentId = user.id; setStatus(''); start(user); }

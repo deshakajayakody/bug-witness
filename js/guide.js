@@ -1,4 +1,3 @@
-// Bug Witness: User guide. Highlights the section currently being read in the contents list.
 (function () {
   'use strict';
 
@@ -7,12 +6,10 @@
   if (!links.length) return;
 
   function update() {
-    // The current section is the last one whose top has passed a line near the top of the window.
     var line = 120, current = 0;
     for (var i = 0; i < sections.length; i++) {
       if (sections[i] && sections[i].getBoundingClientRect().top <= line) current = i;
     }
-    // At the very bottom of the page, the last section counts as current.
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = sections.length - 1;
     links.forEach(function (a, i) {
       var on = i === current;

@@ -1,5 +1,3 @@
-// GENERATED FILE. Do not edit by hand.
-// Source: data/species.json. Regenerate with tools/update-species-data.ps1
 window.BW_SPECIES_DATA = {
   "units": {
     "D0": "degrees C",

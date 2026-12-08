@@ -1,10 +1,9 @@
-// Bug Witness: user interface. Everything runs in the browser.
 (function () {
   'use strict';
 
   var APP_NAME = 'Bug Witness';
   var APP_VERSION = '0.2.0';
-  var MAX_DAYS_BACK = 1095; // stop extending the temperature record after about three years
+  var MAX_DAYS_BACK = 1095;
   var GEOCODE_URL = 'https://geocoding-api.open-meteo.com/v1/search';
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -17,7 +16,6 @@
 
   document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
 
-  // ---------------------------------------------------------------- helpers
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -33,7 +31,6 @@
   function fmtD(h) { return (h / 24).toFixed(2); }
   function lower(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
 
-  // Position (in hour index units) to a wall clock date at the site.
   function posToDate(series, pos) {
     var i = Math.floor(pos + 1e-9);
     i = Math.max(0, Math.min(series.length - 1, i));
@@ -50,14 +47,12 @@
     el.innerHTML = msg;
   }
 
-  // ---------------------------------------------------------------- map
   function initMap() {
     if (typeof L === 'undefined') {
       $('map').innerHTML = '<p class="hint" style="padding:12px">The map could not be loaded. Check your internet connection. You can still type coordinates or search for a place.</p>';
       return;
     }
     state.map = L.map('map', { worldCopyJump: true }).setView([15, 20], 2);
-    // Base maps: both free worldwide, no API key needed.
     var streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
@@ -66,8 +61,6 @@
       maxZoom: 19,
       attribution: 'Tiles &copy; Esri. Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
     });
-    // OpenStreetMap blocks pages opened directly from disk (no referrer is sent),
-    // so start on Satellite in that case. On the website, start on the street map.
     (location.protocol === 'file:' ? satellite : streets).addTo(state.map);
     L.control.layers({ 'Map': streets, 'Satellite': satellite }, null, { collapsed: false }).addTo(state.map);
     state.map.on('click', function (e) {
@@ -100,7 +93,6 @@
     });
   });
 
-  // ---------------------------------------------------------------- place search
   (function initSearch() {
     var input = $('place-search'), list = $('place-results');
     var timer = null, items = [], active = -1, seq = 0;
@@ -151,7 +143,6 @@
     input.addEventListener('blur', function () { setTimeout(close, 150); });
   })();
 
-  // ---------------------------------------------------------------- species rows
   function speciesOptions() {
     var fams = {};
     DATA.species.forEach(function (sp, i) { (fams[sp.family] = fams[sp.family] || []).push(i); });
@@ -160,7 +151,6 @@
       html += '<optgroup label="' + esc(f) + '">';
       fams[f].forEach(function (i) {
         var sp = DATA.species[i];
-        // When a species has more than one approved parameter set, show the reference too.
         var dup = DATA.species.filter(function (s) { return s.species === sp.species; }).length > 1;
         html += '<option value="' + i + '"' + (dup ? ' data-dup="1"' : '') + '>' + esc(sp.species + (dup ? ' (' + sp.reference + ')' : '')) + '</option>';
       });
@@ -194,7 +184,6 @@
       row.remove(); refreshRemoveButtons();
     });
     $('species-rows').appendChild(row);
-    // Show the species list with italic scientific names (family headings stay upright).
     if (window.BWPicker) {
       window.BWPicker.attach(spSel, function (o) {
         var sp = DATA.species[o.value];
@@ -210,7 +199,6 @@
   }
   $('add-species').addEventListener('click', addSpeciesRow);
 
-  // ---------------------------------------------------------------- site CSV
   $('site-csv').addEventListener('change', function () {
     var f = this.files && this.files[0];
     state.site = null; $('csv-summary').textContent = '';
@@ -248,7 +236,6 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
 
-  // ---------------------------------------------------------------- input reading
   function readInputs() {
     var errors = [];
     var lat = parseFloat($('lat').value), lon = parseFloat($('lon').value);
@@ -276,7 +263,7 @@
     var rows = document.querySelectorAll('.species-row');
     rows.forEach(function (r, i) {
       var sp = r.querySelector('.sp-select').value, st = r.querySelector('.st-select').value;
-      if (sp === '' && st === '' && rows.length > 1) return; // ignore empty extra rows
+      if (sp === '' && st === '' && rows.length > 1) return;
       if (sp === '') errors.push('Choose a species in row ' + (i + 1) + '.');
       else if (st === '') errors.push('Choose the most advanced stage found in row ' + (i + 1) + '.');
       else entries.push({ species: DATA.species[+sp], observedStage: +st });
@@ -286,7 +273,6 @@
     return { errors: errors, lat: lat, lon: lon, disc: disc, entries: entries };
   }
 
-  // ---------------------------------------------------------------- run
   $('case-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var inp = readInputs();
@@ -333,7 +319,6 @@
         for (var i = 0; i < series.length; i++) if (series[i].key === discKey) { discIndex = i; break; }
         if (discIndex < 0) throw userError('The discovery time does not exist in the local time of the site (for example a clock change hour). Please check the time.');
 
-        // Release delay: the hour just before discovery must have a temperature.
         var firstUsed = discFrac > 0 ? discIndex : discIndex - 1;
         if (firstUsed >= 0 && series[firstUsed].T === null) {
           var j = firstUsed;
@@ -372,7 +357,6 @@
     return attempt();
   }
 
-  // ---------------------------------------------------------------- results
   function render(inp, archive, series, discIndex, discFrac, results) {
     var discPos = discIndex + discFrac;
     var pi = C.pickPrimary(results);
@@ -392,7 +376,6 @@
     $('res-window').textContent = 'Between ' + fmtDate(winStart(p)) + ' and ' + fmtDate(winEnd(p));
     $('res-tz').textContent = 'Local time at the site (' + archive.timezone + ', ' + archive.timezoneAbbr + '). Discovery: ' + fmtDate(inp.disc) + '.';
 
-    // All species
     var rows = results.map(function (r, i) {
       return '<tr class="' + (i === pi ? 'primary' : '') + '"><td><em>' + esc(r.species.species) + '</em>' + (i === pi && results.length > 1 ? '<span class="badge">Basis</span>' : '') + '</td>' +
         '<td>' + esc(r.species.stages[r.observedStage].stage) + '</td>' +
@@ -402,7 +385,6 @@
     }).join('');
     $('tbl-species').innerHTML = '<thead><tr><th>Species</th><th>Stage found</th><th class="num">PMImin (hours)</th><th class="num">PMImin (days)</th><th>Colonisation window</th></tr></thead><tbody>' + rows + '</tbody>';
 
-    // Temperature sources
     var periods = T.sourcePeriods(series, earliestIndex, discFrac > 0 ? discIndex : discIndex - 1);
     $('tbl-sources').innerHTML = '<thead><tr><th>From</th><th>To</th><th class="num">Hours</th><th>Source</th></tr></thead><tbody>' +
       periods.map(function (pr) {
@@ -411,11 +393,10 @@
         return '<tr><td>' + fmtDate(from) + '</td><td>' + fmtDate(to) + '</td><td class="num">' + pr.count + '</td><td>' + esc(T.SOURCES[pr.source] || 'Missing') + '</td></tr>';
       }).join('') + '</tbody>';
 
-    $('results').hidden = false; // must be visible before the charts are drawn, so they get a size
+    $('results').hidden = false;
     renderCharts(series, discIndex, discFrac, earliestIndex, p);
     renderParams(results);
 
-    // Plain text content for the PDF report (built in the browser only).
     state.report = {
       appName: APP_NAME,
       version: APP_VERSION,
@@ -426,7 +407,6 @@
         ['Time zone', archive.timezone + ' (' + archive.timezoneAbbr + ')'],
         ['Discovery', fmtDate(inp.disc) + ' (local time at the site)']
       ].concat(
-        // One "Species" row (printed in italics in the PDF) and one "Most advanced stage" row per species.
         results.reduce(function (rows, r, k) {
           var n = results.length > 1 ? ' ' + (k + 1) : '';
           return rows.concat([
@@ -454,7 +434,7 @@
         window: $('res-window').textContent,
         tz: 'Local time at the site (' + archive.timezone + ', ' + archive.timezoneAbbr + ')'
       },
-      basisRow: results.length > 1 ? pi : -1, // printed in bold in the PDF table
+      basisRow: results.length > 1 ? pi : -1,
       speciesRows: results.map(function (r) {
         return [r.species.species,
           r.species.stages[r.observedStage].stage,
@@ -492,7 +472,6 @@
     };
     var tooltipTitle = function (items) { return items.length ? fmtDate(posToDate(series, items[0].parsed.x)) : ''; };
 
-    // Temperature chart: one line per source.
     var colours = { land: '#1f5f5b', era5: '#7a8fb8', site: '#b5652a' };
     var datasets = ['land', 'era5', 'site'].map(function (src) {
       var pts = [];
@@ -516,7 +495,6 @@
       }
     });
 
-    // ADH chart: degree hours accumulated since estimated colonisation, for the basis species.
     function forward(pass) {
       return pass.series.map(function (pt) { return { x: pt.pos, y: pass.totalADH - pt.adh }; }).reverse();
     }
@@ -530,7 +508,6 @@
         data: forward(p.shortest), borderColor: '#b5652a', backgroundColor: '#b5652a', borderWidth: 2, borderDash: [6, 4], pointRadius: 0
       });
     }
-    // Caption used in the PDF report only.
     state.adhCaption = [{ t: 'Degree hours accumulated from the estimated colonisation to discovery for ' },
       { t: p.species.species, i: true },
       { t: ', using the stage specific developmental threshold (D0) of each stage.' }];
@@ -549,7 +526,6 @@
     });
   }
 
-  // Each parameter set used (same species object entered twice counts once).
   function usedSpecies(results) {
     var list = [];
     results.forEach(function (r) {
@@ -584,7 +560,6 @@
     var charts = [];
     if (state.charts.temp) charts.push({ title: 'Hourly temperature', caption: 'Temperature used for each hour, coloured by source.', canvas: state.charts.temp.canvas });
     if (state.charts.adh) charts.push({ title: 'Accumulated degree hours', caption: state.report.adhCaption, canvas: state.charts.adh.canvas });
-    // Draw the charts at a higher resolution while the PDF is made, so they print sharply.
     var live = Object.keys(state.charts).map(function (k) { return state.charts[k]; });
     live.forEach(function (ch) { ch.options.devicePixelRatio = 3; ch.resize(); });
     try {
@@ -597,7 +572,6 @@
   });
 
   function renderParams(results) {
-    // Only warn when the built in list had to be used; the source is always recorded in the PDF.
     var html = state.paramSource === 'online' ? '' : '<p class="notice">' + esc(sourceText()) + '</p>';
     usedSpecies(results).forEach(function (u) {
       var sp = u.sp, maxStage = u.maxStage;
@@ -616,7 +590,6 @@
       : 'Species parameters were read from the list built into the app, because the online species database could not be reached.';
   }
 
-  // Discovery time: hour dropdown 00 to 23 with the 12 hour form; minute box (type or pick 00 to 59).
   (function fillTimeInputs() {
     var hours = '', mins = '';
     for (var h = 0; h < 24; h++) {
@@ -630,7 +603,6 @@
 
   var MINUTE_ERROR = 'Minute must be a whole number from 00 to 59.';
 
-  // Returns the minute as two digits ("07"), '' when empty, or null when invalid.
   function readMinute() {
     var v = $('disc-min').value.trim();
     if (v === '') return '';
@@ -642,7 +614,6 @@
     $('disc-min-error').textContent = show ? MINUTE_ERROR : '';
     $('disc-min-error').hidden = !show;
   }
-  // Check while typing; tidy to two digits when the box is left or a value is picked.
   $('disc-min').addEventListener('input', function () { showMinuteError(readMinute() === null); });
   $('disc-min').addEventListener('change', function () {
     var m = readMinute();
@@ -650,7 +621,6 @@
     showMinuteError(m === null);
   });
 
-  // ---------------------------------------------------------------- start
   initMap();
   $('add-species').disabled = true;
   window.BWDB.loadSpecies().then(function (res) {

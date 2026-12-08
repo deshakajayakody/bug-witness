@@ -1,5 +1,3 @@
-// Bug Witness: temperature retrieval (Open Meteo archive) and site record handling.
-// Only coordinates and dates are sent to Open Meteo. Case details never leave the browser.
 (function (global) {
   'use strict';
 
@@ -13,8 +11,6 @@
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
-  // Local site times are handled as plain wall clock values. We store them in
-  // Date objects using UTC fields only, so the user's own computer time zone never matters.
   function keyToDate(key) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(key);
     return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]));
@@ -28,7 +24,6 @@
   }
   function addDays(d, n) { return new Date(d.getTime() + n * 86400000); }
 
-  /** Fetch hourly 2 m temperature (ERA5 Land and ERA5) in the site's local time zone. */
   function fetchArchive(lat, lon, startDay, endDay) {
     var url = ARCHIVE_URL +
       '?latitude=' + encodeURIComponent(lat.toFixed(4)) +
@@ -57,10 +52,6 @@
     });
   }
 
-  /**
-   * Combine reanalysis and site records into one hourly series.
-   * Site records replace reanalysis for the hours they cover.
-   */
   function buildSeries(archive, siteMap) {
     var out = [];
     for (var i = 0; i < archive.times.length; i++) {
@@ -78,7 +69,6 @@
     return out;
   }
 
-  /** Group the series between two indices into periods of the same source. */
   function sourcePeriods(series, fromIndex, toIndex) {
     var periods = [];
     for (var i = Math.max(0, fromIndex); i <= toIndex && i < series.length; i++) {
@@ -90,11 +80,6 @@
     return periods;
   }
 
-  /**
-   * Parse a CSV of hourly site temperatures. First column date and time in site
-   * local time (YYYY-MM-DD HH:MM or DD/MM/YYYY HH:MM), second column temperature in C.
-   * Several readings in the same hour are averaged.
-   */
   function parseSiteCsv(text) {
     var lines = text.replace(/^﻿/, '').split(/\r?\n/);
     var sums = {}, counts = {};
@@ -106,12 +91,11 @@
       var parts = line.split(/[;,\t]/).map(function (p) { return p.trim().replace(/^"|"$/g, ''); });
       if (parts.length < 2) { problems.push(li + 1); continue; }
       var dt = parts[0], tempText = parts[1];
-      // Allow date and time in separate columns.
       if (parts.length >= 3 && /^\d{1,2}:\d{2}/.test(parts[1])) { dt = parts[0] + ' ' + parts[1]; tempText = parts[2]; }
       var T = parseFloat(tempText.replace(',', '.'));
       var d = parseDateTime(dt);
       if (!d || isNaN(T)) {
-        if (li === 0) continue; // header row
+        if (li === 0) continue;
         problems.push(li + 1); continue;
       }
       var key = dateToKey(d);

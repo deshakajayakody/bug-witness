@@ -1,6 +1,3 @@
-// Bug Witness: PDF report, created entirely in the browser with jsPDF and jsPDF AutoTable.
-// Nothing is uploaded; the file is saved directly to the user's device.
-// Text is set in Times; scientific names are printed in italics.
 (function (global) {
   'use strict';
 
@@ -13,8 +10,6 @@
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
-  // The light logo (js/logo-data.js) is turned into a PNG picture once, when the page opens,
-  // because the PDF library cannot draw SVG. If it is not ready, the report is made without it.
   var logoPng = null;
   (function prepareLogo() {
     if (!global.BW_LOGO_LIGHT_SVG) return;
@@ -22,7 +17,7 @@
     img.onload = function () {
       try {
         var c = document.createElement('canvas');
-        c.width = 240; c.height = 240; // enough for 18 mm at print quality, keeps the PDF small
+        c.width = 240; c.height = 240;
         c.getContext('2d').drawImage(img, 0, 0, 240, 240);
         logoPng = c.toDataURL('image/png');
       } catch (e) { logoPng = null; }
@@ -30,28 +25,25 @@
     img.src = global.BW_LOGO_LIGHT_SVG;
   })();
 
-  // The device's offset from UTC, for example "UTC+05:30".
   function utcOffset(d) {
     var mins = -d.getTimezoneOffset();
-    var sign = mins >= 0 ? '+' : '-'; // minus sign for places west of Greenwich (the PDF font has no separate minus)
+    var sign = mins >= 0 ? '+' : '-';
     mins = Math.abs(mins);
     return 'UTC' + sign + pad(Math.floor(mins / 60)) + ':' + pad(mins % 60);
   }
 
-  // Combine a base style (normal or bold) with italics.
   function styleOf(base, italic) {
     if (!italic) return base;
     return base === 'bold' ? 'bolditalic' : 'italic';
   }
 
-  // noSave is used only for testing: it returns the document without downloading it.
   function generate(model, charts, noSave) {
     var jsPDF = global.jspdf.jsPDF;
     var doc = new jsPDF({ unit: 'mm', format: 'a4' });
     var W = doc.internal.pageSize.getWidth();
     var H = doc.internal.pageSize.getHeight();
-    var M = 15;              // page margin
-    var CW = W - 2 * M;      // content width
+    var M = 15;
+    var CW = W - 2 * M;
     var y = M;
 
     var now = new Date();
@@ -71,7 +63,6 @@
       y += 6;
     }
 
-    // Split text parts ({ t: text, i: italic }) into lines that fit maxW at the current font size.
     function wrapRich(parts, maxW, base) {
       var tokens = [];
       parts.forEach(function (p) {
@@ -97,7 +88,6 @@
       });
     }
 
-    // A paragraph: plain text, or a list of parts in which species names are italic.
     function para(text, size, color, style) {
       size = size || 10.5;
       var parts = typeof text === 'string' ? [{ t: text }] : text;
@@ -111,7 +101,6 @@
       y += lines.length * lh + 1.5;
     }
 
-    // Every table uses Times. Species names always sit in a cell of their own, set in italics.
     function table(head, body, opts) {
       var o = {
         startY: y, margin: { left: M, right: M, bottom: 18 },
@@ -127,12 +116,11 @@
       y = doc.lastAutoTable.finalY + 4;
     }
 
-    // ---- Title block
     doc.setFillColor.apply(doc, BRAND);
     doc.rect(0, 0, W, 26, 'F');
     var titleX = M;
     if (logoPng) {
-      doc.addImage(logoPng, 'PNG', M - 2, 4, 18, 18, 'bw-logo', 'FAST'); // light logo, 18 mm square
+      doc.addImage(logoPng, 'PNG', M - 2, 4, 18, 18, 'bw-logo', 'FAST');
       titleX = M + 18;
     }
     doc.setTextColor(255);
@@ -145,7 +133,6 @@
     doc.text('Generated ' + generated, W - M, 19, { align: 'right' });
     y = 34;
 
-    // ---- Result summary
     heading('Result');
     para(model.result.basis, 10.5, MUTED);
     table(null, [
@@ -161,7 +148,6 @@
     heading('Notes');
     model.notes.forEach(function (n) { para('•  ' + n, 10.2); });
 
-    // ---- Inputs (each species has its own row; the name is set in italics)
     heading('Inputs');
     var italicRows = {};
     var inputBody = model.inputs.map(function (row, n) {
@@ -175,7 +161,6 @@
       }
     });
 
-    // ---- All species (names in italics; the species used for the main result in bold)
     heading('Results for all species');
     table(['Species', 'Stage found', 'PMImin (hours)', 'PMImin (days)', 'Colonisation window'], model.speciesRows, {
       columnStyles: { 0: { fontStyle: 'italic' }, 2: { halign: 'right' }, 3: { halign: 'right' } },
@@ -188,16 +173,13 @@
     });
     if (model.basisRow >= 0) para('The species used for the main result is shown in bold.', 9.5, MUTED);
 
-    // ---- Temperature sources
     heading('Temperature source per period');
     table(['From', 'To', 'Hours', 'Source'], model.sources, {
       columnStyles: { 2: { halign: 'right', cellWidth: 16 } }
     });
 
-    // ---- Charts
     charts.forEach(function (c) {
       if (!c.canvas.width || !c.canvas.height) return;
-      // Copy the chart onto a white background; JPEG is handled reliably by jsPDF.
       var tmp = document.createElement('canvas');
       tmp.width = c.canvas.width; tmp.height = c.canvas.height;
       var ctx = tmp.getContext('2d');
@@ -214,12 +196,10 @@
       y += h + 4;
     });
 
-    // ---- Parameters
     heading('Developmental parameters used');
     para('D0 is the developmental threshold in °C; K is the thermal constant in degree hours. ' + model.paramSource, 10, MUTED);
     model.params.forEach(function (p) {
       ensure(40);
-      // Title rows of the table: the species name in a cell of its own (bold italic), then its details.
       table(null, p.rows, {
         head: [
           [{ content: p.species, colSpan: 4, styles: { font: FONT, fontStyle: 'bolditalic', fontSize: 11, fillColor: SOFT, textColor: INK } }],
@@ -230,7 +210,6 @@
       });
     });
 
-    // ---- Footer on every page
     var pages = doc.getNumberOfPages();
     for (var i = 1; i <= pages; i++) {
       doc.setPage(i);

@@ -1,6 +1,3 @@
-// Bug Witness: species parameter submission form.
-// Sends a new parameter set to the Supabase table "submissions" as pending.
-// The public can only add submissions; they cannot read them back.
 (function () {
   'use strict';
 
@@ -24,7 +21,6 @@
     el.innerHTML = msg;
   }
 
-  // ---------------------------------------------------------------- stage rows
   function addStageRow(name) {
     var tr = document.createElement('tr');
     tr.innerHTML =
@@ -41,7 +37,7 @@
     var anyValues = Array.prototype.some.call(rows, function (tr) {
       return tr.querySelector('.st-d0').value || tr.querySelector('.st-k').value;
     });
-    if (anyValues) return; // do not wipe values the user has typed
+    if (anyValues) return;
     $('stage-rows').innerHTML = '';
     STAGES[$('f-repro').value].forEach(addStageRow);
   }
@@ -50,7 +46,6 @@
   $('f-repro').addEventListener('change', resetStages);
   resetStages();
 
-  // ---------------------------------------------------------------- read and check
   function readForm() {
     var errors = [];
     var val = function (id) { return $(id).value.trim(); };
@@ -80,7 +75,7 @@
       var name = tr.querySelector('.st-name').value.trim();
       var d0 = parseFloat(tr.querySelector('.st-d0').value);
       var k = parseFloat(tr.querySelector('.st-k').value);
-      if (!name && isNaN(d0) && isNaN(k)) return; // empty row
+      if (!name && isNaN(d0) && isNaN(k)) return;
       if (!name) errors.push('Stage ' + (i + 1) + ': enter the stage name.');
       if (isNaN(d0) || d0 < -10 || d0 > 45) errors.push('Stage ' + (i + 1) + ': D0 must be a number between −10 and 45 °C.');
       if (isNaN(k) || k <= 0 || k > 100000) errors.push('Stage ' + (i + 1) + ': K must be a positive number of degree hours.');
@@ -92,10 +87,9 @@
     return { rec: rec, errors: errors };
   }
 
-  // ---------------------------------------------------------------- send
   $('sub-form').addEventListener('submit', function (e) {
     e.preventDefault();
-    if ($('f-website').value) return; // filled in by a robot
+    if ($('f-website').value) return;
     var r = readForm();
     if (r.errors.length) {
       setStatus('<strong>Please check the form:</strong><ul>' + r.errors.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>', 'error');

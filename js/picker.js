@@ -1,12 +1,7 @@
-// Bug Witness: custom dropdown that can show italic text (for scientific names).
-// The browser's own dropdown cannot show italics on most systems, so this replaces
-// how a <select> looks while keeping the <select> itself (hidden) as the place where
-// the chosen value is stored. Other code keeps reading and listening to the <select>.
-// Works with mouse, touch and keyboard (arrows, Home, End, Enter, Escape, typing letters).
 (function (global) {
   'use strict';
 
-  var openPicker = null; // only one list open at a time
+  var openPicker = null;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -14,10 +9,6 @@
     });
   }
 
-  /**
-   * select:      the <select> to replace visually (its options and optgroups are used).
-   * renderLabel: function (option) returning HTML for one option, for example an italic name.
-   */
   function attach(select, renderLabel) {
     renderLabel = renderLabel || function (o) { return esc(o.text); };
     var id = select.id || ('pick' + Math.random().toString(36).slice(2));
@@ -34,7 +25,6 @@
     select.setAttribute('tabindex', '-1');
     select.setAttribute('aria-hidden', 'true');
 
-    // Point the field's label at the new button.
     var label = document.querySelector('label[for="' + id + '"]');
     if (label) label.setAttribute('for', id + '-btn');
 
@@ -47,8 +37,8 @@
       list.setAttribute('aria-labelledby', label.id);
     }
 
-    var items = [];   // { el, option }
-    var active = -1;  // highlighted item while the list is open
+    var items = [];
+    var active = -1;
     var typed = '', typedTimer = null;
 
     function build() {
@@ -73,7 +63,6 @@
         '" aria-selected="false">' + renderLabel(o) + '</li>';
     }
 
-    // Show the chosen value on the button.
     function refresh() {
       var o = select.options[select.selectedIndex];
       var chosen = o && o.value !== '';
@@ -144,7 +133,6 @@
       else if (e.key === 'Escape') { e.preventDefault(); close(true); }
       else if (e.key === 'Tab') { close(false); }
       else if (e.key.length === 1 && /\S/.test(e.key)) {
-        // Typing letters jumps to the first matching name.
         typed += e.key.toLowerCase();
         clearTimeout(typedTimer);
         typedTimer = setTimeout(function () { typed = ''; }, 700);
@@ -159,7 +147,6 @@
     document.addEventListener('touchstart', function (e) {
       if (!list.hidden && !wrap.contains(e.target)) close(false);
     }, { passive: true });
-    // If other code changes the <select>, show the new value.
     select.addEventListener('change', refresh);
 
     var api = { close: close, rebuild: build, refresh: refresh };

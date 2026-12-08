@@ -1,7 +1,3 @@
--- Bug Witness: load the current species into species_parameters as approved records.
--- GENERATED from data/species.json by tools/make-supabase-seed.ps1. Do not edit by hand.
--- Run 01_schema.sql first. Safe to run again: existing species are skipped.
-
 insert into public.species_parameters (species, family, reproduction, reference, method, stages, status)
 values
   ('Chrysomya megacephala', 'Calliphoridae', 'oviparous', 'Zhang et al., 2017', 'Ikemoto-Takai reduced major axis regression',
@@ -28,6 +24,5 @@ values
    '[{"stage": "Egg", "D0": 12.04, "K": 331.6}, {"stage": "First instar", "D0": 8.59, "K": 324.5}, {"stage": "Second instar", "D0": 13.72, "K": 253.8}, {"stage": "Third instar", "D0": 3.22, "K": 3641.7}, {"stage": "Pupa", "D0": 11.59, "K": 3544.3}]'::jsonb, 'approved')
 on conflict (species, reference) do nothing;
 
--- Check: should list every species
 select species, family, reproduction, reference, jsonb_array_length(stages) as stages, status
   from public.species_parameters order by family, species;

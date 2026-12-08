@@ -1,20 +1,3 @@
--- Bug Witness: species database (Supabase)
--- Paste this whole file into the Supabase SQL editor and click Run.
--- It is safe to run again: existing tables and data are kept.
---
--- Tables
---   species_parameters  approved developmental parameters, read by the app
---   submissions         new parameter sets sent in through the submission form
---   reviewers           user accounts (Supabase Auth) allowed to review
---
--- Security (Row Level Security)
---   Public (not logged in): read APPROVED species only; insert submissions only.
---   Reviewers (logged in and listed in reviewers): read and change submissions,
---   approve or reject them, and add or change species parameters.
-
--- ---------------------------------------------------------------- helpers
-
--- Checks the stages list: 1 to 10 stages, each with a name, D0 and K (K > 0).
 create or replace function public.valid_stages(s jsonb)
 returns boolean
 language sql
@@ -38,8 +21,6 @@ as $$
     )
   end
 $$;
-
--- ---------------------------------------------------------------- tables
 
 create table if not exists public.reviewers (
   user_id   uuid primary key references auth.users (id) on delete cascade,
@@ -87,7 +68,6 @@ create table if not exists public.species_parameters (
 
 create index if not exists submissions_status_idx on public.submissions (status, created_at desc);
 
--- True when the logged in user is a reviewer.
 create or replace function public.is_reviewer()
 returns boolean
 language sql
@@ -98,13 +78,10 @@ as $$
   select exists (select 1 from public.reviewers r where r.user_id = (select auth.uid()))
 $$;
 
--- ---------------------------------------------------------------- row level security
-
 alter table public.reviewers          enable row level security;
 alter table public.submissions        enable row level security;
 alter table public.species_parameters enable row level security;
 
--- Table permissions: start from nothing, then allow only what is needed.
 revoke all on public.reviewers, public.submissions, public.species_parameters from anon, authenticated;
 grant select                 on public.species_parameters to anon, authenticated;
 grant insert, update         on public.species_parameters to authenticated;
@@ -112,14 +89,11 @@ grant insert                 on public.submissions        to anon, authenticated
 grant select, update         on public.submissions        to authenticated;
 grant select                 on public.reviewers          to authenticated;
 
--- reviewers: a logged in user can only see their own row (to know if they are a reviewer).
--- Reviewers are added by the project owner in the SQL editor, never from the app.
 drop policy if exists "Users can see their own reviewer row" on public.reviewers;
 create policy "Users can see their own reviewer row"
   on public.reviewers for select to authenticated
   using (user_id = (select auth.uid()));
 
--- species_parameters: everyone reads approved rows; reviewers read all and can add or change.
 drop policy if exists "Public can read approved species" on public.species_parameters;
 create policy "Public can read approved species"
   on public.species_parameters for select to anon, authenticated
@@ -136,7 +110,6 @@ create policy "Reviewers can change species"
   using ((select public.is_reviewer()))
   with check ((select public.is_reviewer()));
 
--- submissions: anyone can send one in (always as pending); only reviewers can read or change.
 drop policy if exists "Public can submit pending submissions" on public.submissions;
 create policy "Public can submit pending submissions"
   on public.submissions for insert to anon, authenticated
@@ -157,9 +130,6 @@ create policy "Reviewers can change submissions"
   on public.submissions for update to authenticated
   using ((select public.is_reviewer()))
   with check ((select public.is_reviewer()));
-
--- ---------------------------------------------------------------- review actions
--- These run with the reviewer's own permissions, so the rules above still apply.
 
 create or replace function public.approve_submission(p_id uuid, p_notes text default null)
 returns uuid

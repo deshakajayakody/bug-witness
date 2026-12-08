@@ -9,7 +9,7 @@
   <link rel="icon" href="assets/bug-witness-logo.svg" sizes="any" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="css/style.css?v=202612071518">
+  <link rel="stylesheet" href="css/style.css?v=202612081743">
 </head>
 <body>
   <header class="site-header">
@@ -34,7 +34,6 @@
 
   <main class="wrap" style="padding-top:18px">
     <form id="case-form" novalidate>
-      <!-- 1. Location -->
       <section class="card">
         <h2><span class="step">1</span>Location</h2>
         <div class="grid-2">
@@ -60,7 +59,6 @@
         </div>
       </section>
 
-      <!-- 2. Discovery -->
       <section class="card">
         <h2><span class="step">2</span>Discovery date and time</h2>
         <div class="grid-3">
@@ -81,13 +79,11 @@
         </div>
       </section>
 
-      <!-- 3 and 4. Species and stage -->
       <section class="card">
         <h2><span class="step">3</span>Species and most advanced stage found</h2>
         <div id="species-rows"></div>
         <button type="button" class="btn btn-secondary" id="add-species">Add another species</button>      </section>
 
-      <!-- 5. Site records -->
       <section class="card">
         <h2><span class="step">4</span>Site temperature records <span class="optional">Optional</span></h2>
         <div class="file-row">
@@ -103,7 +99,6 @@
       <div id="status" class="status" role="status" aria-live="polite" hidden></div>
     </form>
 
-    <!-- Results -->
     <section id="results" hidden>
       <div class="card result-main">
         <div class="result-head">
@@ -167,15 +162,15 @@
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
-  <script src="js/config.js?v=202612071518"></script>
-  <script src="js/species-data.js?v=202612071518"></script>
-  <script src="js/db.js?v=202612071518"></script>
-  <script src="js/picker.js?v=202612071518"></script>
-  <script src="js/calc.js?v=202612071518"></script>
-  <script src="js/temperature.js?v=202612071518"></script>
-  <script src="js/logo-data.js?v=202612071518"></script>
-  <script src="js/report.js?v=202612071518"></script>
-  <script src="js/app.js?v=202612071518"></script>
-  <script src="js/account.js?v=202612071518"></script>
+  <script src="js/config.js?v=202612081743"></script>
+  <script src="js/species-data.js?v=202612081743"></script>
+  <script src="js/db.js?v=202612081743"></script>
+  <script src="js/picker.js?v=202612081743"></script>
+  <script src="js/calc.js?v=202612081743"></script>
+  <script src="js/temperature.js?v=202612081743"></script>
+  <script src="js/logo-data.js?v=202612081743"></script>
+  <script src="js/report.js?v=202612081743"></script>
+  <script src="js/app.js?v=202612081743"></script>
+  <script src="js/account.js?v=202612081743"></script>
 </body>
 </html>

@@ -1,6 +1,3 @@
-// Bug Witness: connection to the Supabase species database.
-// Case details are never sent here. Only species parameters are read, and the
-// submission form sends new parameter sets for review.
 (function (global) {
   'use strict';
 
@@ -29,11 +26,6 @@
       r.stages.every(function (st) { return st && typeof st.stage === 'string' && isNum(st.D0) && isNum(st.K) && st.K > 0; });
   }
 
-  /**
-   * Approved species from Supabase. Falls back to js/species-data.js when the
-   * database cannot be reached or returns nothing usable.
-   * Resolves to { data: { method, species: [...] }, source: 'online' | 'builtin' }.
-   */
   function loadSpecies() {
     var builtin = global.BW_SPECIES_DATA;
     var fallback = { data: builtin, source: 'builtin' };

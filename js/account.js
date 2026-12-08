@@ -1,7 +1,3 @@
-// Bug Witness: reviewer login icon in the page header (all pages).
-// Logged out: the person icon opens a small login form.
-// Logged in: shows the email, a "Review submissions" link and "Log out".
-// Login uses Supabase Auth; the session is kept by the browser and shared by all pages.
 (function () {
   'use strict';
 
@@ -71,7 +67,6 @@
     client.auth.signInWithPassword({ email: email, password: pass }).then(function (res) {
       state.busy = false;
       if (res.error) { state.error = 'Log in failed. Check your email and password.'; render(); }
-      // On success the auth listener below updates the widget.
     }, function () {
       state.busy = false; state.error = 'The login service could not be reached.'; render();
     });
@@ -82,7 +77,6 @@
     var changed = !state.user || state.user.id !== user.id;
     state.user = user;
     if (changed) {
-      // If the user just logged in through this panel, it stays open and now shows the menu.
       state.reviewer = false;
       render();
       client.from('reviewers').select('user_id').eq('user_id', user.id).maybeSingle().then(function (res) {
@@ -92,9 +86,8 @@
     }
   }
 
-  // Open and close the panel.
   box.addEventListener('click', function (e) {
-    e.stopPropagation(); // clicks inside the widget never count as "outside"
+    e.stopPropagation();
     if (e.target.closest('.account-btn')) {
       state.open = !state.open; state.error = ''; render();
     }
@@ -106,9 +99,7 @@
     if (e.key === 'Escape' && state.open) { state.open = false; render(); box.querySelector('.account-btn').focus(); }
   });
 
-  // Follow log in and log out from any part of the page (also the review page form).
   client.auth.onAuthStateChange(function (event, session) {
-    // Run outside the callback, as Supabase recommends.
     setTimeout(function () {
       if (event === 'SIGNED_OUT') state.open = false;
       setUser(session && session.user ? session.user : null);
